@@ -23,6 +23,7 @@
 #include "a2gspu_input.hpp"
 #include "a2gspu_agent.hpp"
 #include "a2gspu_ack.hpp"
+#include "a2gspu_mount_flush.hpp"
 
 
 // ---- a2gspu interactive control rail (env-gated): A2GSPU_CTRL=<dir> ----
@@ -42,7 +43,8 @@
 //   restore <file>          restore a checkpoint, transactionally (take/restore at
 //                           quiescent points; the scanner and media are not in
 //                           the file and self-heal over the next frames)
-//   quit                    end the session
+//   mount flush sXdY        explicitly save one floppy without ejecting it
+//   quit                    end the session without an implicit floppy flush
 // Pacing: for one second after each ack the poll ticks every millisecond (an
 // agent's next command usually follows within milliseconds), then at 20Hz
 // (SDL_Delay(50)) so an idle session neither spins the CPU nor floods the
@@ -288,6 +290,15 @@ static bool a2gspu_dispatch_impl(GS2AppState *state, const char *line,
         vs->update_display(true);
         if(vs->save_screenshot(line + 5))snprintf(result, rsz, "status=OK shot profile=sdl-human %s", line + 5);
         else snprintf(result,rsz,"status=FAIL shot-write-fail %s",line+5);
+    } else if (!strncmp(line, "mount flush ", 12)) {
+        const char *reply = a2mount::flush(line + 12, a2writeback::current(),
+            [&](int slot, int drive) {
+                storage_key_t key;
+                key.slot = slot;
+                key.drive = drive;
+                return computer->mounts->flush_floppy(key);
+            });
+        snprintf(result, rsz, "%s", reply);
     } else if (!strncmp(line, "mount ", 6)) {
         // mount sXdY <path> — swap media at runtime (the 1981 flippy dance,
         // agent edition: multi-disk originals prompt for disk swaps mid-run).

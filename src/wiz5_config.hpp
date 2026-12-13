@@ -47,6 +47,7 @@
 #include <cstdio>
 #include <cstdint>
 #include "a2gspu_observe.hpp"   // a2obs_peek: observer reads never take the CPU path (M11)
+#include "a2gspu_block_capture.hpp"
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
@@ -128,12 +129,28 @@ inline void wiz5_ec19_check(cpu_state *cpu) {
 // data is only valid once the dispatch returns to $DF04, so the first read of
 // each block is logged there (pre-write baseline for old->new diffing).
 // Env: WIZ5_DISKWR_OUT=<path>. 65816 core (-p 4/5) only.
+// A2GSPU_BLOCK_CAPTURE_MAX=1..65535 opts into length/truncation metadata.
+// Absent: preserve the legacy format and 512-byte prefix for both directions.
 // ---------------------------------------------------------------------------
 inline FILE *g_wiz5_diskwr_out = nullptr;
 inline int   g_wiz5_diskwr_n = 0, g_wiz5_diskwr_max = 40000;
 inline int      g_wiz5_diskrd_pblk = -1;
 inline unsigned g_wiz5_diskrd_punit = 0, g_wiz5_diskrd_pbuf = 0, g_wiz5_diskrd_plen = 0;
 inline bool     g_wiz5_diskrd_seen[2048] = {false};
+
+inline void wiz5_disk_record(cpu_state *cpu, double ts_ms, bool write,
+                             unsigned unit, unsigned block, unsigned buffer, unsigned len) {
+    const auto fields = a2block::fields(buffer, len, a2block::capture_limit,
+        [&](uint16_t a) { return a2obs_readable(cpu->mmu, a); },
+        [&](uint16_t a) { return a2obs_peek(cpu->mmu, a); });
+    errno = 0;
+    if (fprintf(g_wiz5_diskwr_out,
+                "{\"ts_ms\":%.0f,\"op\":\"%s\",\"unit\":%u,\"block\":%u,\"len\":%u,%s}\n",
+                ts_ms, write ? "BLKWR" : "BLKRD", unit, block, len, fields.c_str()) < 0 ||
+        fflush(g_wiz5_diskwr_out) != 0 || ferror(g_wiz5_diskwr_out))
+        a2artifact::fatal(a2artifact::Error("block-capture", "WIZ5_DISKWR_OUT"));
+    ++g_wiz5_diskwr_n;
+}
 
 inline void wiz5_diskwr_check(cpu_state *cpu, double ts_ms) {
     if (!g_wiz5_diskwr_out) return;
@@ -147,14 +164,7 @@ inline void wiz5_diskwr_check(cpu_state *cpu, double ts_ms) {
         unsigned blk = rd(0x34) | (rd(0x35) << 8);
         if ((cpu->x & 0xFF) == 1) {                          // UNITWRITE
             if (g_wiz5_diskwr_n >= g_wiz5_diskwr_max) return;
-            unsigned cap = len > 512 ? 512 : len;
-            fprintf(g_wiz5_diskwr_out,
-                    "{\"ts_ms\":%.0f,\"op\":\"BLKWR\",\"unit\":%u,\"block\":%u,\"len\":%u,\"data\":\"",
-                    ts_ms, unit, blk, len);
-            for (unsigned i = 0; i < cap; i++) fprintf(g_wiz5_diskwr_out, "%02x", rd((uint16_t)(buf + i)));
-            fprintf(g_wiz5_diskwr_out, "\"}\n");
-            fflush(g_wiz5_diskwr_out);
-            g_wiz5_diskwr_n++;
+            wiz5_disk_record(cpu, ts_ms, true, unit, blk, buf, len);
         } else {                                             // UNITREAD -> log at $DF04
             g_wiz5_diskrd_pblk = (int)blk;
             g_wiz5_diskrd_punit = unit; g_wiz5_diskrd_pbuf = buf; g_wiz5_diskrd_plen = len;
@@ -164,15 +174,8 @@ inline void wiz5_diskwr_check(cpu_state *cpu, double ts_ms) {
         g_wiz5_diskrd_pblk = -1;
         if (blk < 2048 && !g_wiz5_diskrd_seen[blk] && g_wiz5_diskwr_n < g_wiz5_diskwr_max) {
             g_wiz5_diskrd_seen[blk] = true;
-            unsigned cap = g_wiz5_diskrd_plen > 512 ? 512 : g_wiz5_diskrd_plen;
-            fprintf(g_wiz5_diskwr_out,
-                    "{\"ts_ms\":%.0f,\"op\":\"BLKRD\",\"unit\":%u,\"block\":%u,\"len\":%u,\"data\":\"",
-                    ts_ms, g_wiz5_diskrd_punit, blk, g_wiz5_diskrd_plen);
-            for (unsigned i = 0; i < cap; i++)
-                fprintf(g_wiz5_diskwr_out, "%02x", rd((uint16_t)(g_wiz5_diskrd_pbuf + i)));
-            fprintf(g_wiz5_diskwr_out, "\"}\n");
-            fflush(g_wiz5_diskwr_out);
-            g_wiz5_diskwr_n++;
+            wiz5_disk_record(cpu, ts_ms, false, g_wiz5_diskrd_punit, blk,
+                             g_wiz5_diskrd_pbuf, g_wiz5_diskrd_plen);
         }
     }
 }
@@ -517,12 +520,10 @@ inline void wiz5_config_arm(computer_t *computer) {
         printf("WIZ5_KEYRAM: per-keystroke RAM dump ($0800-$BFFF) enabled -> %s\n",
                g_wiz5_session_dir.empty() ? "(no session dir!)" : g_wiz5_session_dir.c_str());
 
-    // --- WIZ5_NO_WRITEBACK: recognized here (mutation-guard flag). Main writes
-    // disk FILES back only on an explicit UI save-and-unmount, so the flag's
-    // presence is honored by the WIZ5_WRITEBACK suppression in a2gspu_spike.cpp; the
-    // in-flight per-file write suppression proper lives in the floppy device. ---
+    // The guard covers spike end and CTRL flush. Explicit swaps still use
+    // the legacy save-and-eject policy.
     if (getenv("WIZ5_NO_WRITEBACK"))
-        printf("WIZ5_NO_WRITEBACK: disk-image files will not be rewritten (mutation guard)\n");
+        printf("WIZ5_NO_WRITEBACK: spike-end and CTRL flush disabled (swap/eject saves remain independent)\n");
 
     // --- PC traps (EC19 / DISKWR / CSP6) — ride the generic-tap per-instruction
     // gate via g_gtap_ext; force g_gtap.on so base_6502.cpp visits the hook. ---

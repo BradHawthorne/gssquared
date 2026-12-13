@@ -15,7 +15,7 @@ struct Policy {
         return std::string("{\"schema\":\"a2writeback-policy-v1\",\"model\":\"current-environment-presence; spike-end-flush-only\",\"canonical_request\":")+bit(canonical_request)+
             ",\"legacy_request\":"+bit(legacy_request)+",\"canonical_guard\":"+bit(canonical_guard)+",\"legacy_guard\":"+bit(legacy_guard)+
             ",\"requested\":"+bit(requested())+",\"suppressed\":"+bit(suppressed())+",\"flush_at_spike_end\":"+bit(flush())+
-            ",\"scope\":\"does not govern explicit save/unmount operations, BRAM or arbitrary device/host endpoints\"}";
+            ",\"scope\":\"suppressed also blocks CTRL mount flush. Does not govern swap/eject, BRAM or arbitrary device/host endpoints\"}";
     }
 };
 inline Policy current() {

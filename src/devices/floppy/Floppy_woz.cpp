@@ -69,6 +69,7 @@ bool Floppy_woz::mount(uint64_t key, media_descriptor *media_in) {
     is_mounted    = true;
     media_d       = media_in;
     modified      = false;
+    snapshot_overlay = false;
     media_identity_capture(media_in);   // FORK: the image as mounted, for snapshots
 
     play_sound(SE_SHUGART_CLOSE);
@@ -96,6 +97,7 @@ bool Floppy_woz::unmount(uint64_t key) {
     is_mounted = false;
     media_d    = nullptr;
     modified   = false;
+    snapshot_overlay = false;
 
     play_sound(SE_SHUGART_OPEN);
     return true;
@@ -106,7 +108,7 @@ static bool save_written_sidecar(Woz &woz, const media_descriptor *media, const 
     const std::string sidecar = media->filename + ".written.woz";
     if (woz.save(sidecar) != 0) {
         fprintf(stderr, "Floppy_woz: '%s': %s, and the sidecar '%s' could not be written either; "
-                        "the guest's writes to this disk are LOST (the original is untouched)\n",
+                        "the disk is still dirty in memory (the original is untouched)\n",
                 media->filename.c_str(), why, sidecar.c_str());
         return false;
     }
@@ -116,24 +118,46 @@ static bool save_written_sidecar(Woz &woz, const media_descriptor *media, const 
 }
 
 bool Floppy_woz::writeback() {
-    if (!media_d) return false;
+    // Legacy eject and spike-end callers treat protected media as a skipped save.
+    if (media_d && !modified && media_d->write_protected) {
+        std::cout << "Floppy_woz: " << media_d->filestub << " unchanged; not written" << std::endl;
+        return true;
+    }
+    const auto outcome = save_image();
+    if (outcome == FloppyWrite::Protected) modified = false;
+    return outcome == FloppyWrite::Protected || outcome == FloppyWrite::Unchanged ||
+           outcome == FloppyWrite::Image || outcome == FloppyWrite::Sidecar;
+}
+
+FloppyWrite Floppy_woz::flush_floppy() {
+    const auto outcome = save_image();
+    // Only an in-place save advances the mounted file's identity. A sidecar
+    // stays bound to the original. Keep the exact bits for both snapshot paths.
+    if (outcome == FloppyWrite::Image) media_identity_capture(media_d);
+    if (outcome == FloppyWrite::Image || outcome == FloppyWrite::Sidecar)
+        snapshot_overlay = true;
+    return outcome;
+}
+
+FloppyWrite Floppy_woz::save_image() {
+    if (!media_d || !is_mounted) return FloppyWrite::Empty;
+    bool sidecar = false;
+
+    // FORK: a write-protected image (a read-only file, a locked 2MG, a WOZ whose INFO says
+    // so) is never written back, whatever reached its surface in memory.
+    if (media_d->write_protected) {
+        fprintf(stderr, "Floppy_woz: '%s' is write protected; what reached its surface is not saved "
+                        "(the original is untouched)\n", media_d->filename.c_str());
+        return FloppyWrite::Protected;
+    }
 
     // FORK: nothing is written unless the guest wrote. Every mount through the CTRL
     // rail and every close through the dialog is a SAVE_AND_UNMOUNT, so a disk that
     // was only ever read used to be re-encoded back over its own file on every swap.
     if (!modified) {
         std::cout << "Floppy_woz: " << media_d->filestub << " unchanged; not written" << std::endl;
-        return true;
+        return FloppyWrite::Unchanged;
     }
-    // FORK: a write-protected image (a read-only file, a locked 2MG, a WOZ whose INFO says
-    // so) is never written back, whatever reached its surface in memory.
-    if (media_d->write_protected) {
-        fprintf(stderr, "Floppy_woz: '%s' is write protected; what reached its surface is not saved "
-                        "(the original is untouched)\n", media_d->filename.c_str());
-        modified = false;
-        return true;
-    }
-
     // MEDIA_NYBBLE means the mount source was a 143K block image
     // (.do/.po/.dsk): decode the in-memory WOZ bit stream back into a raw
     // disk_image_t and rewrite the file in place. For native WOZ images
@@ -144,18 +168,19 @@ bool Floppy_woz::writeback() {
 
     if ((media_d->media_type == MEDIA_NYBBLE) || (media_d->media_type == MEDIA_BLK)) {
         auto nibblizer = make_nibblizer(media_d);
-        if (!nibblizer) return false;
+        if (!nibblizer) return FloppyWrite::Failed;
         std::cout << "Floppy_woz: writing back block disk image" << std::endl;
         int rc = nibblizer->export_block_image(woz, media_d);
         delete nibblizer;
         if (rc == Woz_Nibblizer::EXPORT_LOSSY) {
             if (!save_written_sidecar(woz, media_d, "not every sector decodes, so a block image cannot hold it")) {
-                return false;
+                return FloppyWrite::Failed;
             }
+            sidecar = true;
         } else if (rc != 0) {
             fprintf(stderr, "Floppy_woz: block export failed for '%s' (the original is untouched)\n",
                     media_d->filename.c_str());
-            return false;
+            return FloppyWrite::Failed;
         }
 #if 0
         disk_image_t out{};
@@ -181,27 +206,29 @@ bool Floppy_woz::writeback() {
         for (const auto &c : woz.image().unsaved_chunks) names += (names.empty() ? "" : ",") + c;
         const std::string why = "the image carries chunks this build does not write (" + names + ")";
         if (!save_written_sidecar(woz, media_d, why.c_str())) {
-            return false;
+            return FloppyWrite::Failed;
         }
+        sidecar = true;
     } else if (media_d->media_type == MEDIA_WOZ) {
         std::cout << "Floppy_woz: writing back WOZ disk image" << std::endl;
         int rc = woz.save(media_d->filename);
         if (rc != 0) {
             fprintf(stderr, "Floppy_woz: writeback failed for '%s'\n",
                     media_d->filename.c_str());
-            return false;
+            return FloppyWrite::Failed;
         }
     } else {
         // FORK: a .nib (or any other source that is not WOZ or a block image) used to
         // fall through to woz.save(filename) -- overwriting the user's .nib with WOZ
         // bytes under the .nib name.
         if (!save_written_sidecar(woz, media_d, "its format cannot hold what the guest wrote")) {
-            return false;
+            return FloppyWrite::Failed;
         }
+        sidecar = true;
     }
 
     modified = false;
-    return true;
+    return sidecar ? FloppyWrite::Sidecar : FloppyWrite::Image;
 }
 
 // ───────────────────────────── status / reset ─────────────────────────────────

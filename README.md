@@ -32,11 +32,18 @@ debugger protocol; the fork extends it with shared agent tools, evidence and val
 
 The file CTRL rail and debug socket share native handlers. Python clients and a
 stdlib MCP adapter expose those handlers with discovery and native verdicts.
-**As of 2026-10-16:** 74 native verbs, 85 MCP tools, 161 rails and 32 socket
+**As of 2026-12-13** the fork exposes 77 native verbs, 88 MCP tools, 162 rails and 32 socket
 wire types. Discover the running executable rather than assuming these counts.
 See [Machine context](Docs/MACHINE_CONTEXT.md), the
 [rail/command reference](Docs/A2GSPU_RAILS.md) and the
 [Python/MCP contract](Docs/DebugClient.md).
+
+To keep guest writes in a paused session, use a scratch disk and send
+[`mount flush s6d1`](Docs/A2GSPU_RAILS.md#saving-a-mounted-floppy) before
+quitting. Check whether the reply names the mounted image, a separate WOZ
+file or no pending writes. Use [distinct tap files](Docs/A2GSPU_RAILS.md#tap-output-paths)
+and opt into [block lengths and truncation reporting](Docs/A2GSPU_RAILS.md#block-capture)
+when observing transfers larger than 512 bytes.
 
 Snapshots declare their captured blocks and compatibility checks; they can shorten
 edit/run loops for supported configurations. They are not a complete deterministic

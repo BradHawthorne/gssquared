@@ -83,6 +83,9 @@ protected:
 
     bool is_mounted = false;
     bool modified   = false;
+    // A sector image can re-encode differently, and a sidecar leaves the
+    // mounted file untouched. Preserve exact written bits even after a flush.
+    bool snapshot_overlay = false;
     media_descriptor *media_d = nullptr;
 
     bool     writing     = false;
@@ -153,6 +156,10 @@ public:
     // differs (e.g. Floppy35_woz mount/status/unmount).
     virtual bool mount(uint64_t key, media_descriptor *media);
     virtual bool unmount(uint64_t key);
+    FloppyWrite flush_floppy();
+private:
+    FloppyWrite save_image();
+public:
     virtual bool writeback();
     virtual drive_status_t status();
     virtual void reset();
@@ -268,7 +275,7 @@ public:
 public:
     void A2GSPU_media_snapshot(FILE *f) {
         media_identity_write(f, (is_mounted && media_d) ? media_d : nullptr);
-        const uint8_t has = (is_mounted && modified) ? 1 : 0; fwrite(&has, 1, 1, f);
+        const uint8_t has = (is_mounted && (modified || snapshot_overlay)) ? 1 : 0; fwrite(&has, 1, 1, f);
         if (!has) return;
         const woz_image_t &img = woz.image();
         fwrite(img.tmap, 1, 160, f);
@@ -297,7 +304,9 @@ public:
         }
         const uint64_t head = head_position;
         for (uint32_t i = 0; i < nt; i++) { img.tracks[i].bits = std::move(saved[i].bits); img.tracks[i].bit_count = saved[i].bit_count; }
-        modified = true;
+        // The head block already restored the pending host-write flag. A
+        // flushed snapshot has tracks too, but owes no second write.
+        snapshot_overlay = true;
         cur_track_ptr = nullptr;                 // the track under the head was replaced: take it fresh,
         update_track_ptr();                      // then keep the head block's angle
         head_position = head; read_position = head;

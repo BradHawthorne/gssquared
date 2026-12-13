@@ -158,6 +158,12 @@ bool Mounts::unmount_media(storage_key_t key, unmount_action_t action) {
     return true;
 }
 
+FloppyWrite Mounts::flush_floppy(storage_key_t key) {
+    auto it = storage_devices.find(key);
+    if (it == storage_devices.end()) return FloppyWrite::UnknownDrive;
+    return it->second.device->flush_floppy(key);
+}
+
 drive_status_t Mounts::media_status(storage_key_t key) {
     auto it = storage_devices.find(key);
     if (it == storage_devices.end()) {

@@ -362,6 +362,9 @@ public:
     bool unmount(storage_key_t key) {
         return drives[key.drive].unmount(key);
     }
+    FloppyWrite flush_floppy(storage_key_t key) override {
+        return drives[key.drive].flush_floppy();
+    }
     bool writeback(storage_key_t key) {
         return drives[key.drive].writeback();
     }

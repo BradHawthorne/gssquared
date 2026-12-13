@@ -15,8 +15,8 @@ Native `context` supplies synchronized state, compiled/installed/absent models,
 source references, bounded causal evidence, changes and named explanations.
 Socket read queries work while running; uncertainty and missing coverage stay
 visible. The Rosetta companion binds correctness to measured efficiency.
-See [`MACHINE_CONTEXT.md`](MACHINE_CONTEXT.md). Current inventory: 74 native
-verbs and 85 MCP tools; 161 rails and 32 socket types.
+See [`MACHINE_CONTEXT.md`](MACHINE_CONTEXT.md). Current inventory includes 77 native
+verbs, 88 MCP tools, 162 rails and 32 socket types.
 
 ## 1. Non-negotiable properties
 

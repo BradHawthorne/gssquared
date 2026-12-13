@@ -148,9 +148,9 @@ progress when the trap fired (`WindowMgr.fn15`), a GS/OS call with its number
 
 ## The three wiz5 traps, as specs
 
-These reproduce the *information* the hard-coded traps capture. The JSON
-shapes differ (the wiz5 files have their own consumers), which is why the
-wiz5 rails stay until those consumers move.
+These examples show how to observe the same calls with generic traps.
+The existing streams have their own JSON formats and filtering rules.
+Give each stream a [distinct output path](A2GSPU_RAILS.md#tap-output-paths).
 
 **SCREENDEV driver trap** (`WIZ5_EC19_OUT`): log every call's sub-code and the
 source/destination pointers; for the first four calls per sub-code also dump
@@ -168,18 +168,31 @@ name=ec19 at=EC19 exit=EC28 every first=4/z8(32)
 
 (one line; broken here for reading)
 
-**Disk block writes** (`WIZ5_DISKWR_OUT`): at the unit dispatcher, for disk
-units, when `X==1`, dump the block being written.
+**Disk block writes and reads** (`WIZ5_DISKWR_OUT`). Observe the write
+buffer at the unit dispatcher when `X==1` for a disk unit.
 
 ```
 name=blkwr at=DF09 every when=x==1,z8(2d)~{4,5,9,a,b,c} cap=40000
   do=field=unit:z8(2d),field=blk:z16(34),field=len:z16(32),mem=z16(30):512
 ```
 
-The read side (`UNITREAD` logged at `$DF04`, first read per block) is
-`name=blkrd at=DF09 exit=DF04 every when=x==0,z8(2d)~{4,5,9,a,b,c}
-do=field=unit:z8(2d),field=blk:z16(34) xdo=mem=z16(30):512` — the
-"first read per block" dedup is a consumer-side filter on `f.blk`.
+For a read, collect the request at entry and the data at return. Join
+the entry and exit records on `n`. The exit expression assumes the buffer
+pointer at `$30` is still valid.
+
+```
+name=blkrd at=DF09 exit=DF04 every when=x==0,z8(2d)~{4,5,9,a,b,c}
+  do=field=unit:z8(2d),field=blk:z16(34),field=len:z16(32) xdo=mem=z16(30):512
+```
+
+These examples take a fixed 512-byte window, even for a shorter request.
+To match the legacy read filter, keep the first return per `f.blk` across
+all units for blocks 0–2047. The legacy stream counts reads and writes
+together toward its 40,000-record limit. A generic `cap=` applies per spec.
+
+For variable-length sampling, use [block capture](A2GSPU_RAILS.md#block-capture).
+`A2GSPU_BLOCK_CAPTURE_MAX` controls only `WIZ5_DISKWR_OUT`. It leaves
+generic `mem=` windows and session `disk_writes.ndjson` events unchanged.
 
 **CSP-6 eval-stack trap** (`WIZ5_CSP6_OUT`): at the CSP handler, when the
 sub-opcode after the interpreter PC is 6, dump 40 bytes of page-1 stack,

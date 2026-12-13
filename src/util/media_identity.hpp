@@ -23,8 +23,8 @@
 // version before handing the block to a device.
 inline int g_a2gspu_media_id_version = 2;
 
-// Hash the image's host file as it is now. Called at mount, so the identity is the
-// image as mounted, whatever later writes do to the file.
+// Hash at mount and after an explicit in-place floppy flush. A sidecar or
+// guest-only write does not change which host image a snapshot references.
 inline void media_identity_capture(media_descriptor *md) {
     if (!md) return;
     md->content_fnv_valid = false;

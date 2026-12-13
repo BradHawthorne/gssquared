@@ -11,8 +11,11 @@
 #include "sink_io_checks.hpp"
 #include "railclose_checks.hpp"
 #include "byte_close_checks.hpp"
+#include "tap_path_checks.hpp"
 #include "trace_io_checks.hpp"
 #include "trace_input_checks.hpp"
+#include "block_capture_checks.hpp"
+#include "mount_flush_checks.hpp"
 #include <chrono>
 #include <string>
 #include <iostream>
@@ -31,8 +34,11 @@ int main(int argc,char **argv) {
     check(sink_io_checks::run()==0);
     check(railclose_checks::run()==0);
     check(byte_close_checks::run()==0);
+    check(tap_path_checks::run()==0);
     check(trace_io_checks::run()==0);
     check(trace_input_checks::run()==0);
+    check(block_capture_checks::run()==0);
+    mount_flush_checks::run(check);
     // Independent truth table: only request-with-no-guard combinations flush.
     const bool flush_expected[16]={false,true,true,true,false,false,false,false,false,false,false,false,false,false,false,false};
     for(unsigned bits=0;bits<16;++bits) {

@@ -4,6 +4,11 @@
 
 Read this first, then `Docs/AGENTIC_ROADMAP.md` (the task list) and `Docs/reports/` (the detailed reports).
 
+**Media and telemetry, 2026-12-13** — See [explicit floppy saves](A2GSPU_RAILS.md#saving-a-mounted-floppy),
+[tap destinations](A2GSPU_RAILS.md#tap-output-paths) and [block capture](A2GSPU_RAILS.md#block-capture).
+Normal CTRL quit still skips writeback. A legacy swap may save on eject.
+The guard covers fixed-frame exit and explicit CTRL flush only.
+
 **GitHub cadence (owner, 2026-10-16):** keep the fork current at coherent task-phase
 completion points. Completed, reviewed and validated work may be committed and
 fast-forward pushed to the existing `origin/a2gspu` without asking again at each

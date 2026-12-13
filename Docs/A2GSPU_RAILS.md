@@ -371,6 +371,7 @@ Where the code lives (by function, not line number — line numbers here went st
 | `A2GSPU_COVERAGE_OUT=<file>` | file the bitmap is flushed to. Written **before** the gate block, which exits on any gate and would otherwise throw the run's coverage away | observe | env |
 | `A2GSPU_HGR_PAGE=1\|2` | which HGR page the II-family dump/golden gate reads — for a workload that gates on the page it just drew | observe | env |
 | `A2GSPU_KEYRAM=1` | dump RAM once per keystroke; needs a session directory to write into (`A2GSPU_TAP_SESSION`). Canonical name for `WIZ5_KEYRAM` | observe | env |
+| `A2GSPU_BLOCK_CAPTURE_MAX=<n>` | Launch only. Set a decimal limit of 1–65535 bytes per `WIZ5_DISKWR_OUT` read or write. Adds `captured_len`, `truncated` and, on short captures, `truncation_reason`. Unset preserves the legacy fields and 512-byte ceiling. An invalid value or missing `WIZ5_DISKWR_OUT` exits 2 at arm time. See [Block capture](#block-capture). | observe | env |
 
 *Always-on spike output (no env needed):* the spike prints `SPIKE E1:` (SHR-window
 nonzero/distinct/FNV hash + SCB row), `SPIKE TRACE/SLOT/MMU/OBS/BRACKET:` lines, writes
@@ -581,9 +582,27 @@ the early-boot figure as the outlier it is.
 | `A2GSPU_KEYSCHED=<file>` | a **schedule** of keystrokes read from a file, injected entry by entry. Lines: `<frame> <keys>` (with `{RETURN}` `{ESC}` `{SPACE}`), `<frame> PRESS <hex2> [mods]`, `WAIT <substring>` (the 40-column text page, polled 4x a second), or `WHEN <cond>[,<cond>]` — a wait written as a **machine condition** in the `A2GSPU_TRAP` grammar (`WHEN z8(24)==0`, `WHEN pc>=6000,m8(E1C000)>7f`), checked every frame through the probe, all must hold. A wait entry gates the entries after it. A malformed `WHEN` is fatal at arm (exit 2), like a missing file. At exit the schedule states how far it got — `all N entries reached`, or `K of N entries reached; stopped at entry K+1: WHEN '<cond>' never held` (or the `WAIT` text, or the frame that never came) — where a stalled schedule used to leave no trace. Distinct from `SPIKE_KEYS`, which is one literal string injected at one frame. Canonical name for `WIZ5_KEYS` | manipulate | env |
 | `A2GSPU_KEYSCHED_DELAY=N` | frames between scheduled keystrokes. Canonical name for `WIZ5_KEY_DELAY` | manipulate | env |
 | `A2GSPU_WRITEBACK=1` | write in-memory (possibly modified) disks back to their **host files** at spike end. OFF by default under mutation-guard discipline — use only on writable scratch images. Canonical name for `WIZ5_WRITEBACK`. `rail read` returns the shared typed `a2writeback-policy-v1` predicate | manipulate | env; read |
-| `A2GSPU_NO_WRITEBACK=1` | suppress write-back even when `WRITEBACK` is set. Honoured across **both** spellings, so the guard cannot be bypassed by setting the other name. Canonical for `WIZ5_NO_WRITEBACK`. `rail read` returns requested/suppressed/flush-at-spike-end plus canonical/alias presence flags; this predicate does not govern explicit save/unmount, BRAM or arbitrary host endpoints. These flags test **presence**, including a value of `0`; unset them to remove them | manipulate | env; read |
+| `A2GSPU_NO_WRITEBACK=1` | suppress write-back even when `WRITEBACK` is set. Honoured across **both** spellings, so the guard cannot be bypassed by setting the other name. Canonical for `WIZ5_NO_WRITEBACK`. `rail read` returns requested/suppressed/flush-at-spike-end plus canonical/alias presence flags; suppression also blocks paused CTRL `mount flush`. It leaves swap/eject, BRAM and other host endpoints independent. These flags test **presence**, including a value of `0`; unset them to remove them | manipulate | env; read |
 
 *(Live/interactive manipulation is the CTRL rail's `keys`/`press`/`holdkey`/`mount`/`save`/`restore` verbs, below.)*
+
+### Tap output paths
+
+Use separate files for the call log (`A2GSPU_TAP`), the four logs in
+`A2GSPU_TAP_SESSION` (`zp_stream.ndjson`, `text_pages.ndjson`,
+`keypress_events.ndjson`, `disk_writes.ndjson`) and each of
+`WIZ5_EC19_OUT`, `WIZ5_DISKWR_OUT` and `WIZ5_CSP6_OUT`.
+For example, with a session in `run`, use `WIZ5_DISKWR_OUT=run/blocks.ndjson`.
+The session reserves `run/disk_writes.ndjson` for Disk II quarter-track events.
+
+The emulator resolves the canonical tap and session settings before falling
+back to `WIZ5_TAP` and `WIZ5_SESSION`. At launch it checks these fixed paths
+before opening any of them. A collision, including a relative path or an
+existing hard link to the same file, names both outputs on stderr and exits 2.
+A conflicting live `rail set` of the call log or session returns FAIL before
+closing the active capture. This check covers only these fixed files. Keep
+other outputs and generated dumps separate as well. Reopening the same sink
+on its own file starts a new capture and truncates that file.
 
 ## Snapshot — save/restore machine state
 
@@ -742,7 +761,7 @@ none) and are the named exemption in `railparity.ps1`.
 | Rail | Effect | Group | Gated |
 |------|--------|-------|-------|
 | `WIZ5_EC19_OUT=<file>` | PC trap at `$EC19` (SCREENDEV driver entry) → NDJSON `t=e\|x` records. Rides the generic-tap per-instruction gate | wiz5 | env |
-| `WIZ5_DISKWR_OUT=<file>` | PC traps at `$DF09`/`$DF04` (UNITWRITE/UNITREAD) → `op=BLKWR\|BLKRD` records with unit, block, length and data | wiz5 | env |
+| `WIZ5_DISKWR_OUT=<file>` | PC traps at `$DF09`/`$DF04` (UNITWRITE/UNITREAD) → `op=BLKWR\|BLKRD` records with unit, block, requested length and hex data. Use a [separate file](#tap-output-paths) from the session's `disk_writes.ndjson`. See [Block capture](#block-capture) for limits and `A2GSPU_BLOCK_CAPTURE_MAX`. | wiz5 | env |
 | `WIZ5_CSP6_OUT=<file>` | PC trap capturing CSP-6 eval-stack entries (no tag; `ipc ts_ms sp page1 zp bufs[]`) | wiz5 | env |
 | `WIZ5_TAP` | legacy alias for `A2GSPU_TAP`. `A2GSPU_TAP*` is canonical; the alias lets one merged tool serve the wiz5/pascal projects with no script change | alias | env |
 | `WIZ5_SESSION` | legacy alias for `A2GSPU_TAP_SESSION` | alias | env |
@@ -753,6 +772,34 @@ none) and are the named exemption in `railparity.ps1`.
 | `WIZ5_KEYRAM` | legacy alias for `A2GSPU_KEYRAM` | alias | env |
 | `WIZ5_WRITEBACK` | legacy alias for `A2GSPU_WRITEBACK`; `rail read` returns the same shared writeback policy | alias | env; read |
 | `WIZ5_NO_WRITEBACK` | legacy alias for `A2GSPU_NO_WRITEBACK`; the suppression is honoured under **either** spelling; `rail read` returns the same shared policy | alias | env; read |
+
+### Block capture
+
+The 65816 block trap samples the guest buffer on write entry (`BLKWR`) and
+after a read returns (`BLKRD`) for units 4, 5 and 9–12. It records each write
+and only the first read of a given starting block number from 0 through 2047.
+The read filter is shared across units. The two directions share a 40,000-record
+ceiling. A record captures the buffer at the trap point. It does not confirm
+that an operation succeeded.
+
+Each line has `ts_ms`, `op`, `unit`, `block`, `len` and `data`.
+`len` is the requested byte count. Each byte in `data` occupies two hex digits.
+With `A2GSPU_BLOCK_CAPTURE_MAX` unset, a request for 2,048 bytes gives
+only the first 512 bytes (1,024 digits) with no truncation fields.
+
+Setting `A2GSPU_BLOCK_CAPTURE_MAX=4096` captures all 2,048 bytes if the
+observer can read them. The probe advances within bank zero, wrapping from
+`$FFFF` to `$0000`. It stops at the first unreadable address or the configured limit.
+Even an explicit value of `512` selects this mode.
+
+| Additional field | Meaning |
+|---|---|
+| `captured_len` | Number of bytes in `data`. |
+| `truncated` | `true` when `captured_len < len`, otherwise `false`. |
+| `truncation_reason` | Present only when truncated. `limit` means the byte limit was reached. `unreadable` means the next byte could not be observed safely. |
+
+The setting affects only this block stream. The [generic trap examples](A2GSPU_TRAP.md#the-three-wiz5-traps-as-specs)
+use fixed-size memory windows.
 
 ## Device / determinism — reproducible oracle knobs
 
@@ -817,7 +864,8 @@ cross-process no-clobber promise. Evidence and covered exports:
 | `diff <snapshotA> <snapshotB> <report.json>` | checked saved-state comparison, schema `a2snapdiff-v1`, model `serialized-saved-state`; reports registers, physical RAM/MMU/page-map and opaque device-byte changes; metadata separate; quote paths with spaces | CTRL-verb (observe) |
 | `read <hexaddr> <len> <file>` | dump `len` bytes from `<addr>` via `probe_peek` (side-effect-free, bank-correct on `-p 5`) to `<file>` | CTRL-verb (observe) |
 | `poke [BB:]<addr> <hexbytes…>` | deliberate splice. Bare `AAAA` writes through the MMU, so soft switches reach their handlers. `BB:AAAA` writes observation-free where the CPU will read it (IIe: the flat image; IIgs: `probe_poke`, resolved through aux and language-card state). A byte the MMU will not place — `$C0xx`, ROM, a write-inhibited language card, `$E0/$E1:C000-CFFF` — fails the ack: `status=FAIL poke-refused refused=N landed=M first=$BB:AAAA`, never `poked N byte(s)` | CTRL-verb (manipulate) |
-| `mount sXdY <path>` | runtime media swap (save-and-unmount the drive first so writes persist) | CTRL-verb (manipulate) |
+| `mount sXdY <path>` | runtime swap with best-effort save and eject. Check an explicit flush first if the disk contains valuable writes | CTRL-verb (manipulate) |
+| `mount flush sXdY` | [Save a mounted floppy](#saving-a-mounted-floppy) in paused CTRL without ejecting it | CTRL-verb (manipulate) |
 | `save <file>` | CPU regs + full MMU snapshot + the device blocks this machine has (IIgs: `adb`, `ensoniq`, `vgcint`, `scanner`, `iwm`, `media`, `pdblock`, `scc` -- the SCC's registers, FIFOs, shift registers, interrupt block, line inputs and the time left on characters in flight, not the host connections behind its ports -- `rtc` -- the clock chip's serial state, registers, write-protect and all 256 bytes of BRAM; a restore keeps the restoring session's clock (its pin with the saved guest offset, or the host's) -- `motor`, the motor-on detect `A2GSPU_DISK_TIMING` reads -- and the card blocks (`a2gspu` for the A2GSPU card model: its command assembler mid-frame, sequence tracking, forwarding budget and counters; `mb` for each Mockingboard: both 6522s, registers, counters, latches and underflow bookkeeping, and each AY's address latch and registers; the AY sound generator's phases are host audio and are not saved); II family: `scanner`, `diskii` and `media` for each Disk II controller, and `pdblock` when present) + sentinel + manifest. `diskii` is each Disk II controller by slot: latch, motor and the time left on its off-timer, data register, sequencer and both heads. `media` is the disks behind the IWM's and every Disk II's heads: every track of a disk written since it was mounted, applied on restore only to the same image with the same track layout (else a counted warning). "The same image" is the content: each drive's block carries a hash of the file as mounted, which decides whatever the path, and the name decides only for a block written before the hash (`util/media_identity.hpp`), so a restored machine reads what the saved one wrote; the host file is never written. `scanner` (Class B) is the video scanner's own switches, colours, SCB and palette index plus the display's NEWVIDEO, so a restored machine draws in the saved mode from its first frame; scan position belongs to the clock, which is not saved, so the restoring session keeps its own. Take it at a quiescent point; the manifest says what it holds | CTRL-verb (snapshot) |
 | `restore <file>` | restore a `save`d snapshot and force-run. The ack is `status=OK restore <file> manifest=present\|absent devices=<restored> skipped=<skipped> \| <the manifest text>` — there is no `class=` field of its own; the letter is inside the manifest text, which the ack now carries verbatim instead of leaving it only in the session log. **Transactional:** the current machine is checkpointed first, and a file that does not restore is rolled back — the ack is then `status=FAIL restore-fail stage=<open|cpu|mmu|devices|sentinel|rollback-save> rolled-back=<yes|n/a|FAILED(stage)>`, and `rolled-back=yes` means the machine is exactly as it was before the command. (It used to overwrite the registers, fail the MMU geometry check, and answer a bare `restore-fail` over a half-restored machine) | CTRL-verb (snapshot) |
 | `quit` | ack and end the session | CTRL-verb (run) |
@@ -898,6 +946,30 @@ cross-process no-clobber promise. Evidence and covered exports:
 A `delta_from_mark` or the difference of two `cycles` acks includes every command in between. See AGENTIC_ORACLE.md.
 
 ---
+
+### Saving a mounted floppy
+
+Use a writable working copy. Stop at an application prompt after the guest
+finishes its disk operation. In paused CTRL, send `mount flush s6d1` to save
+slot 6 drive 1. The command accepts slots 1–7 and drives 1–2, with no path.
+Neither the file CTRL session nor the shared paused dispatcher needs a
+`WRITEBACK` request for this command. Either `NO_WRITEBACK` spelling,
+even set to `0`, refuses it. This command leaves the disk mounted.
+
+| Reply after `status=OK mount flush` | Where the result is |
+| --- | --- |
+| `changed=0 output=none` | No pending guest writes. No file was written. |
+| `changed=1 output=image` | The mounted image was updated. New snapshots identify the updated image. |
+| `changed=1 output=sidecar` | The drive saved the disk to `<original>.written.woz` because the mounted format cannot preserve the changes. The original remains the base for snapshot restores. |
+
+A subsequent snapshot retains the written track bits even after the host
+save completes. The change flag describes pending writes, not a bytewise
+difference. Parse failures, suppression, missing drives or media, unsupported
+devices, protected floppies and write errors return `status=FAIL`. After a
+write error, correct the output problem and retry before swapping or quitting.
+Flushing cannot complete a pending guest operation or make a multi-disk save
+atomic. A normal CTRL quit or timeout still skips fixed-frame writeback.
+The windowed co-pilot and the legacy swap/eject path are unchanged.
 
 ## The closed-loop contract — the Rosetta harness recipe
 

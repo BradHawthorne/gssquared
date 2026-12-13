@@ -82,6 +82,8 @@
 #include "a2gspu_artifact_meta.hpp"   // sidecars for the RAM and HGR dumps (M6)
 #include "mmus/mmu_iie.hpp"           // the IIe's 128K RAM array
 #include "a2gspu_rail_setters.hpp"    // the launch applies each tap rail through its setter
+#include "a2gspu_tap_paths.hpp"
+#include "a2gspu_block_capture.hpp"
 
 // ---- watch table ------------------------------------------------------------
 struct GenericTapWatch {
@@ -97,6 +99,7 @@ struct GenericTapPtr { char name[16]; uint8_t zp; };
 struct GenericTap {
     bool     on = false;
     FILE    *out = nullptr;
+    std::string out_path;    // used only when out is armed, for live session checks
     GenericTapWatch watch[32]; int nwatch = 0;
     GenericTapPtr   ptrs[16];  int nptr = 0;
     uint64_t count = 0, cap = 0;   // cap 0 = unlimited
@@ -443,14 +446,29 @@ inline void gtap_set_ptrs(const char *spec) {
     g_gtap.nptr = 0;
     if (spec) gtap_parse_ptrs(spec);
 }
+// Session files open before the launch-only extension sinks. Check the full
+// set up front and guard both live setters before closing a working capture.
+inline bool gtap_paths_ok(const char *tap, const char *dir) {
+    const auto error = a2tap_paths::check(tap, dir, {
+        {"WIZ5_DISKWR_OUT", getenv("WIZ5_DISKWR_OUT")},
+        {"WIZ5_EC19_OUT", getenv("WIZ5_EC19_OUT")},
+        {"WIZ5_CSP6_OUT", getenv("WIZ5_CSP6_OUT")}
+    });
+    if (error.empty()) return true;
+    fprintf(stderr, "A2GSPU_TAP: FAIL %s\n", error.c_str());
+    return false;
+}
+
 // The call tap's record file. Closing it leaves the gate on for a title config's
 // extension hook (wiz5_config.hpp), which rides the same per-instruction visit.
 inline bool gtap_set_out(const char *path) {
+    if (path && !gtap_paths_ok(path, g_gtap.sess_on ? g_gtap.dir.c_str() : nullptr)) return false;
     g_gtap.on = (g_gtap_ext != nullptr);
     if(g_gtap.out){a2artifact::finish(g_gtap.out,"A2GSPU_TAP");printf("A2GSPU_TAP: %llu events captured\n",(unsigned long long)g_gtap.count);}
     if (!path) return true;
     g_gtap.out = fopen(path, "w");
     if (!g_gtap.out) return false;
+    g_gtap.out_path = path;
     a2outputs::add("tap",generic_tap_close);
     g_gtap.on = true; g_gtap.count = 0;
     return true;
@@ -459,11 +477,12 @@ inline void gtap_close_session() {
     gtap_close_files(false);
 }
 inline bool gtap_set_session(const char *dir) {
+    if (dir && !gtap_paths_ok(g_gtap.out ? g_gtap.out_path.c_str() : nullptr, dir)) return false;
     gtap_close_session();
     if (!dir) return true;
-    FILE *files[4]={};const char *names[]={"zp_stream.ndjson","text_pages.ndjson","keypress_events.ndjson","disk_writes.ndjson"};
+    FILE *files[4]={};
     for(int i=0;i<4;++i) {
-        const std::string path=std::string(dir)+"/"+names[i];files[i]=fopen(path.c_str(),"w");
+        const std::string path=std::string(dir)+"/"+a2tap_paths::session_files[i];files[i]=fopen(path.c_str(),"w");
         if(!files[i]) {
             for(auto &file:files)try {a2artifact::finish(file,dir);}catch(const a2artifact::Error &error){fprintf(stderr,"A2GSPU_TAP: FAIL rollback %s\n",error.what());}
             return false;
@@ -492,6 +511,17 @@ inline void generic_tap_arm() {
     // the one merged tool serve the wiz5/pascal projects with no script change.
     const char *tap  = getenv("A2GSPU_TAP");         if (!tap)  tap  = getenv("WIZ5_TAP");
     const char *sess = getenv("A2GSPU_TAP_SESSION"); if (!sess) sess = getenv("WIZ5_SESSION");
+    // Validate even in CTRL sessions that quit before their first frame.
+    const char *sink = getenv("WIZ5_DISKWR_OUT");
+    const char *capture_limit = getenv("A2GSPU_BLOCK_CAPTURE_MAX");
+    if (!a2block::parse_limit(capture_limit, a2block::capture_limit) ||
+        (capture_limit && (!sink || !*sink))) {
+        fprintf(stderr, "A2GSPU_BLOCK_CAPTURE_MAX: FAIL expected 1..65535 decimal "
+                        "with WIZ5_DISKWR_OUT (exit 2)\n");
+        exit(2);
+    }
+
+    if (!gtap_paths_ok(tap, sess)) exit(2);
     if (!tap && !sess) return;
     // Each name spelled out, so railparity.ps1 sees every rail read here. A legacy
     // alias applies only when its canonical name is unset.

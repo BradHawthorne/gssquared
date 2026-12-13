@@ -893,6 +893,11 @@ class IWM : public StorageDevice {
             return false;
         }
     }
+    FloppyWrite flush_floppy(storage_key_t key) override {
+        if (key.slot == 6) return drives[0][key.drive]->flush_floppy();
+        if (key.slot == 5) return drives[1][key.drive]->flush_floppy();
+        return FloppyWrite::UnknownDrive;
+    }
     bool writeback(storage_key_t key) {
         if (key.slot == 6) {
             return drives[0][key.drive]->writeback();

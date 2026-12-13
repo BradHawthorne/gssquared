@@ -49,9 +49,15 @@ class Woz_Nibblizer {
         // leading 1) so 8-bit data and 10-bit sync are both handled transparently.
         static uint8_t read_nibble(BitCursor& c) {
             uint8_t shifter = 0;
-            while (true) {
+            // An erased track has no leading one. The outer scanner also has
+            // a limit, but needs this call to return to observe it. Allow a
+            // one in the final cell, then seven more cells across the wrap.
+            if (!c.trk->bit_count) return 0;
+            const uint64_t bound = uint64_t(c.trk->bit_count) + 7;
+            for (uint64_t i = 0; i < bound; ++i) {
                 shifter = static_cast<uint8_t>((shifter << 1) | c.read_bit());
                 if (shifter & 0x80) return shifter;
             }
+            return 0;  // Invalid nibble. The caller keeps scanning or reports a lossy export.
         }
     };

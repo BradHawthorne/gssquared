@@ -1,9 +1,55 @@
 """Output failures must not become successful exports or partial tap sessions."""
-import argparse,json,os,subprocess,sys,tempfile
+import argparse,json,subprocess,sys,tempfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from p0check import Session
+from p0check import Session, environment
 from artifacts import read_snap_header
+
+def spike(exe, platform, case, settings):
+    env = environment()
+    env.update(A2GSPU_SPIKE_FRAMES='1', A2GSPU_OUT_DIR=str(case),
+               A2GSPU_RAMDISK='1', A2GSPU_NO_WRITEBACK='1')
+    env.update(settings)
+    result = subprocess.run([str(exe), '-p', str(platform), '-n', '--no-quit-confirm'],
+                            cwd=case, env=env, capture_output=True, timeout=30)
+    (case/'emulator.log').write_bytes(result.stdout + result.stderr)
+    return result
+
+def check_tap_preflight(exe, platform, root, note):
+    invalid = ('A2GSPU_BLOCK_CAPTURE_MAX: FAIL', '1..65535', 'WIZ5_DISKWR_OUT')
+    conflict = 'A2GSPU_TAP: FAIL output collision'
+    disk = (conflict, 'disk_writes.ndjson', 'WIZ5_DISKWR_OUT')
+    cases = (
+        ('bad-limit', dict(A2GSPU_BLOCK_CAPTURE_MAX='512x', WIZ5_DISKWR_OUT='blocks.ndjson'), invalid),
+        ('missing-sink', {}, invalid),
+        ('disk-collision', dict(WIZ5_DISKWR_OUT='{case}/disk_writes.ndjson'), disk),
+        ('legacy-session', dict(WIZ5_SESSION='{case}', WIZ5_DISKWR_OUT='./disk_writes.ndjson'), disk),
+        ('legacy-call', dict(WIZ5_TAP='./keypress_events.ndjson', WIZ5_DISKWR_OUT='blocks.ndjson'),
+         (conflict, 'keypress_events.ndjson', './keypress_events.ndjson')),
+    )
+    for label, overrides, expected in cases:
+        case = root/f'p{platform}-preflight-{label}'
+        case.mkdir()
+        # Guard even the streams opened earlier than the conflicting pair.
+        originals = {}
+        for name in ('calls.ndjson', 'zp_stream.ndjson', 'text_pages.ndjson',
+                     'keypress_events.ndjson', 'disk_writes.ndjson', 'blocks.ndjson'):
+            originals[name] = f'keep {name}\n'.encode('ascii')
+            (case/name).write_bytes(originals[name])
+        settings = {k: v.format(case=case) for k, v in overrides.items()}
+        settings.setdefault('A2GSPU_BLOCK_CAPTURE_MAX', '1024')
+        if 'WIZ5_SESSION' not in settings:
+            settings['A2GSPU_TAP_SESSION'] = str(case)
+        if 'WIZ5_TAP' not in settings:
+            settings['A2GSPU_TAP'] = str(case/'calls.ndjson')
+        result = spike(exe, platform, case, settings)
+        changed = [name for name, original in originals.items()
+                   if not (case/name).is_file() or (case/name).read_bytes() != original]
+        diagnostic = any(all(token in line for token in expected)
+                         for line in result.stderr.decode(errors='replace').splitlines())
+        note(result.returncode == 2 and diagnostic and not changed,
+             f'p{platform} SPIKE refuses {label} before opening tap logs',
+             exit_code=result.returncode, diagnostic=diagnostic, changed=changed)
 
 def run(exe,out=None):
     temporary=tempfile.TemporaryDirectory(prefix='a2sinkio-') if out is None else None
@@ -26,18 +72,16 @@ def run(exe,out=None):
                 snap=root/f'snap-p{platform}.bin';s.cmd('save '+str(snap));read_snap_header(str(snap));note(True,f'p{platform} valid snapshot passes checked reader')
                 note('status=OK' in s.cmd('cpu'),f'p{platform} session usable after refusals')
             finally:s.close()
+            check_tap_preflight(exe, platform, root, note)
             cases=[('bmp',{'blocked':'spike_frame.bmp'}),('coverage',{'blocked':'coverage.bin','A2GSPU_COVERAGE':'000000-00FFFF','A2GSPU_COVERAGE_OUT':'coverage.bin'})]
             if platform==5:cases.append(('snapshot',{'blocked':'snapshot.bin','A2GSPU_SNAP_SAVE':'snapshot.bin'}))
             for name in ('text_pages.ndjson','keypress_events.ndjson','disk_writes.ndjson'):
                 cases.append(('tap-'+name,{'blocked':name,'tap':True}))
             for label,settings in cases:
                 case=root/f'p{platform}-{label}';case.mkdir();(case/settings['blocked']).mkdir()
-                env={k:v for k,v in os.environ.items() if not k.startswith(('A2GSPU_','MEMVU_','WIZ5_'))}
-                env.update(A2GSPU_SPIKE_FRAMES='1',A2GSPU_BACKGROUND_WINDOW='1',A2GSPU_OUT_DIR=str(case),A2GSPU_BRAM='default',A2GSPU_SEED='1',A2GSPU_FAKETIME='1000000000',A2GSPU_RAMDISK='1',A2GSPU_NO_WRITEBACK='1')
-                env.update({k:str(case/v) if k.endswith(('_OUT','_SAVE')) else v for k,v in settings.items() if k.startswith('A2GSPU_')})
+                env={k:str(case/v) if k.endswith(('_OUT','_SAVE')) else v for k,v in settings.items() if k.startswith('A2GSPU_')}
                 if settings.get('tap'):env['A2GSPU_TAP_SESSION']=str(case)
-                result=subprocess.run([str(exe),'-p',str(platform),'-n','--no-quit-confirm'],cwd=case,env=env,capture_output=True,timeout=30)
-                (case/'emulator.log').write_bytes(result.stdout+result.stderr)
+                result=spike(exe,platform,case,env)
                 note(result.returncode==2,f'p{platform} SPIKE refuses {label} output failure',exit_code=result.returncode)
         assert all(r['ok'] for r in rows),'output sink failures reported success; see checks.json'
     finally:

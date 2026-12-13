@@ -2,6 +2,12 @@
 
 > **North star (owner, 2026-10-15):** "my goal is always for our gssquared-fork to be the definitive partner tool for full agentic ai closed loop development along side Rosetta." Every task here is judged by how much it advances that: an agent can build with Rosetta, run and observe in this emulator, and verify, closed-loop and deterministically, without a human in the loop.
 
+**Media and telemetry, 2026-12-13** — Paused CTRL can explicitly flush one
+floppy and report the destination. Snapshot identity follows in-place saves.
+Fixed tap outputs reject collisions, and block logs can report partial data.
+See [the command reference](A2GSPU_RAILS.md#saving-a-mounted-floppy).
+Guest transaction boundaries and atomic multi-disk saves remain open.
+
 **Consumer refresh, 2026-10-16:** separately approved and complete. The in-tree
 consumer now builds published `813914fe`: 14/14 gates, 14/14 native tests,
 21 client tests, two final-path MCP launches and 42 unchanged boot checks.
@@ -349,8 +355,8 @@ known-pass and known-fail gates, and the home (fork, Rosetta or GSnux).
 
 **Historical surface inventory:** checkpoint 4 added native typed interfaces
 and subscriptions at 72 verbs, 160 rails and 30 socket types. The later
-continuations above bring current discovery to 74 native verbs, 161 rails,
-32 socket types and 85 MCP tools, with 14 umbrella gates.
+continuations above bring current discovery to 77 native verbs, 162 rails,
+32 socket types and 88 MCP tools, with 14 umbrella gates.
 - **Upstream** (643e6c21): `DebugProtocolServer`, a binary protocol over a Unix socket.
   - 28 message types (the proposal's 27 was a counting error): session, run control, registers, a 100,000-record trace ring (16,384-record maximum request window), memory read/write/find across six domains,
     device state, typed breakpoints, keys and paste, video text, mount.

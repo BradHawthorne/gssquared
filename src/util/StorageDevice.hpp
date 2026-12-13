@@ -38,5 +38,6 @@ class StorageDevice {
         virtual bool mount(storage_key_t key, std::vector<media_descriptor *> media_list) = 0;
         virtual bool unmount(storage_key_t key) = 0;
         virtual bool writeback(storage_key_t key) = 0;
+        virtual FloppyWrite flush_floppy(storage_key_t) { return FloppyWrite::Unsupported; }
         virtual drive_status_t status(storage_key_t key) = 0;
 };
