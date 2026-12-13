@@ -12,6 +12,7 @@
 #include "railclose_checks.hpp"
 #include "byte_close_checks.hpp"
 #include "tap_path_checks.hpp"
+#include "tap_ptr_checks.hpp"
 #include "trace_io_checks.hpp"
 #include "trace_input_checks.hpp"
 #include "block_capture_checks.hpp"
@@ -35,6 +36,7 @@ int main(int argc,char **argv) {
     check(railclose_checks::run()==0);
     check(byte_close_checks::run()==0);
     check(tap_path_checks::run()==0);
+    check(tap_ptr_checks::run()==0);
     check(trace_io_checks::run()==0);
     check(trace_input_checks::run()==0);
     check(block_capture_checks::run()==0);

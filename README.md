@@ -42,7 +42,8 @@ To keep guest writes in a paused session, use a scratch disk and send
 [`mount flush s6d1`](Docs/A2GSPU_RAILS.md#saving-a-mounted-floppy) before
 quitting. Check whether the reply names the mounted image, a separate WOZ
 file or no pending writes. Use [distinct tap files](Docs/A2GSPU_RAILS.md#tap-output-paths)
-and opt into [block lengths and truncation reporting](Docs/A2GSPU_RAILS.md#block-capture)
+and [unique names for extra pointer fields](Docs/A2GSPU_RAILS.md#tap-pointer-fields).
+Opt into [block lengths and truncation reporting](Docs/A2GSPU_RAILS.md#block-capture)
 when observing transfers larger than 512 bytes.
 
 Snapshots declare their captured blocks and compatibility checks; they can shorten

@@ -83,6 +83,7 @@
 #include "mmus/mmu_iie.hpp"           // the IIe's 128K RAM array
 #include "a2gspu_rail_setters.hpp"    // the launch applies each tap rail through its setter
 #include "a2gspu_tap_paths.hpp"
+#include "a2gspu_tap_ptrs.hpp"
 #include "a2gspu_block_capture.hpp"
 
 // ---- watch table ------------------------------------------------------------
@@ -94,14 +95,13 @@ struct GenericTapWatch {
     uint8_t  dumpop_min;     // A2GSPU_TAP_DUMP_ON threshold for this label (0=off)
     bool     dumpop;         // this label participates in DUMP_ON
 };
-struct GenericTapPtr { char name[16]; uint8_t zp; };
 
 struct GenericTap {
     bool     on = false;
     FILE    *out = nullptr;
     std::string out_path;    // used only when out is armed, for live session checks
     GenericTapWatch watch[32]; int nwatch = 0;
-    GenericTapPtr   ptrs[16];  int nptr = 0;
+    a2tap_ptrs::Fields ptrs;
     uint64_t count = 0, cap = 0;   // cap 0 = unlimited
     double   cyc_per_ms = 1020.484;
 
@@ -227,10 +227,10 @@ inline void generic_tap_check(cpu_state *cpu, uint64_t cycles) {
     rec.f0("ts_ms", ts_ms).i("ts_wall", (long long)time(nullptr)).str("op", w->label).u("pc", pc)
        .u("a", cpu->a & 0xFF).u("x", cpu->x & 0xFF).u("y", cpu->y & 0xFF).u("sp", cpu->sp & 0xFFFF);
     // extra named ZP-pointer fields (mp / mp2 / ipc / np ...)
-    for (int i = 0; i < g_gtap.nptr; i++) {
-        uint8_t z = g_gtap.ptrs[i].zp;
+    for (int i = 0; i < g_gtap.ptrs.count; i++) {
+        uint8_t z = g_gtap.ptrs.items[i].zp;
         uint16_t v = (uint16_t)(a2obs_peek(cpu->mmu, z) | (a2obs_peek(cpu->mmu, (uint8_t)(z + 1)) << 8));
-        rec.u(g_gtap.ptrs[i].name, v);
+        rec.u(g_gtap.ptrs.items[i].name, v);
     }
     // operand bytes following the p-code IPC pointer
     uint8_t op0 = 0;
@@ -415,17 +415,6 @@ inline void gtap_parse_pcs(const char *spec) {
         g_gtap.watch[g_gtap.nwatch++] = w;
     }
 }
-inline void gtap_parse_ptrs(const char *spec) {
-    char buf[512]; snprintf(buf, sizeof(buf), "%s", spec);
-    for (char *tok = strtok(buf, ","); tok && g_gtap.nptr < 16; tok = strtok(nullptr, ",")) {
-        char name[16]; unsigned zp = 0;
-        if (sscanf(tok, "%15[^@]@%x", name, &zp) == 2) {
-            GenericTapPtr p{}; snprintf(p.name, sizeof(p.name), "%s", name); p.zp = (uint8_t)zp;
-            g_gtap.ptrs[g_gtap.nptr++] = p;
-        }
-    }
-}
-
 // ---- apply functions: the setters in a2gspu_rail_setters.cpp call these, and the
 // launch reaches them through those setters, so `rail set` cannot parse a value
 // differently from the environment. -------------------------------------------------
@@ -441,10 +430,6 @@ inline void gtap_set_pcs(const char *spec) {
     g_gtap.nwatch = 0;
     if (spec) gtap_parse_pcs(spec);
     gtap_apply_dump_on();
-}
-inline void gtap_set_ptrs(const char *spec) {
-    g_gtap.nptr = 0;
-    if (spec) gtap_parse_ptrs(spec);
 }
 // Session files open before the launch-only extension sinks. Check the full
 // set up front and guard both live setters before closing a working capture.

@@ -586,6 +586,22 @@ the early-boot figure as the outlier it is.
 
 *(Live/interactive manipulation is the CTRL rail's `keys`/`press`/`holdkey`/`mount`/`save`/`restore` verbs, below.)*
 
+### Tap pointer fields
+
+Use `A2GSPU_TAP_PTRS=cursor@44,page@9E` to add two 16-bit zero-page
+values to each `tap.hit`. Supply up to 16 comma-separated `NAME@HEXZP`
+pairs. Addresses are hexadecimal 00 through FF with an optional `0x` prefix.
+Two names can sample the same address. Names are case-sensitive and use
+1 to 15 printable ASCII characters excluding spaces, comma, `@`, double
+quote and backslash.
+
+Each name must be unique. The record already owns `event`, `frame`, `cycles`,
+`ts_ms`, `ts_wall`, `op`, `pc`, `a`, `x`, `y`, `sp` and optional `operands`.
+Reusing any of them could hide a field when reading JSON. Launching a call
+tap with an invalid list exits with status 2 before the call file opens.
+A failed `rail set A2GSPU_TAP_PTRS` preserves the full previous list.
+Use `rail unset A2GSPU_TAP_PTRS` to clear it.
+
 ### Tap output paths
 
 Use separate files for the call log (`A2GSPU_TAP`), the four logs in

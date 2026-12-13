@@ -5,6 +5,8 @@
 **Media and telemetry, 2026-12-13** — Paused CTRL can explicitly flush one
 floppy and report the destination. Snapshot identity follows in-place saves.
 Fixed tap outputs reject collisions, and block logs can report partial data.
+[Tap pointer names](A2GSPU_RAILS.md#tap-pointer-fields) now reject duplicate
+and reserved keys. A failed live edit leaves the active list intact.
 See [the command reference](A2GSPU_RAILS.md#saving-a-mounted-floppy).
 Guest transaction boundaries and atomic multi-disk saves remain open.
 

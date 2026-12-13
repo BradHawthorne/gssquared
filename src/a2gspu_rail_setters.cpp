@@ -342,9 +342,12 @@ int set_tap_pcs(const char *v, char *m, size_t n) {
     return (v && !g_gtap.nwatch) ? SET_INVALID : SET_OK;
 }
 int set_tap_ptrs(const char *v, char *m, size_t n) {
-    gtap_set_ptrs(v);
-    snprintf(m, n, "A2GSPU_TAP_PTRS: %d pointer field(s)", g_gtap.nptr);
-    return (v && !g_gtap.nptr) ? SET_INVALID : SET_OK;
+    if (const char *error = g_gtap.ptrs.set(v)) {
+        snprintf(m, n, "A2GSPU_TAP_PTRS: %s", error);
+        return SET_INVALID;
+    }
+    snprintf(m, n, "A2GSPU_TAP_PTRS: %d pointer field(s)", g_gtap.ptrs.count);
+    return SET_OK;
 }
 int set_tap_max(const char *v, char *m, size_t n) {
     int x = 0;
@@ -379,7 +382,7 @@ int set_tap(const char *v, char *m, size_t n) {
     if (!v) { snprintf(m, n, "A2GSPU_TAP: closed"); return SET_OK; }
     static bool s_atexit = false;
     if (!s_atexit) { s_atexit = true; atexit(generic_tap_exit_close); }
-    snprintf(m, n, "A2GSPU_TAP: armed -> %s (%d watch PCs, %d ptr fields)%s", v, g_gtap.nwatch, g_gtap.nptr,
+    snprintf(m, n, "A2GSPU_TAP: armed -> %s (%d watch PCs, %d ptr fields)%s", v, g_gtap.nwatch, g_gtap.ptrs.count,
              g_gtap.nwatch ? "" : " -- WARNING no A2GSPU_TAP_PCS set: the tap will never fire");
     return SET_OK;
 }
