@@ -4,6 +4,32 @@
 
 Read this first, then `Docs/AGENTIC_ROADMAP.md` (the task list) and `Docs/reports/` (the detailed reports).
 
+**Tap pointer fields, 2026-12-13**
+
+[The pointer list](A2GSPU_RAILS.md#tap-pointer-fields) is checked before
+opening a call tap or replacing live fields. Duplicate names could hide
+the original operation or another top-level field during JSON decoding.
+The setter now rejects the whole invalid list. This includes overlong
+names, malformed addresses and excess fields that older builds could drop
+or truncate. Preserve the previous list on failure. The change is scoped
+to pointer fields. PC watch syntax is unchanged.
+
+The Release build of `eea1c1c8` used MSYS2 UCRT64 and Ninja in an isolated
+directory. The checked source and test tree was
+`5a2b3af7a4a60b5d2c27fe59cb952efeddb591ef`. Nine dependency revisions
+and eight local input hashes matched the publication inventory. The
+executable SHA-256 was
+`aa69dccb76382ff62147d55dd9095c4195b185f3fc2bad71df223cf4eb226376`.
+
+- 34 native tests, 27 client tests and all 14 gates passed. The 42 boot
+  comparisons and 24 hardware verdicts held. MB-Audit passed.
+- [Live tests](../tools/a2rail/tapptrcheck.py) on the enhanced IIe and
+  IIgs verified exit 2 before opening the tap, continued capture through
+  rejected edits, replacement and unset. Every emitted key was unique.
+- README and rail reference reviewed and linked. The normal build and
+  launch recipes still apply. The protected consumer and baselines are
+  unchanged. Existing binaries require a separate refresh to gain this fix.
+
 **Media and telemetry, 2026-12-13** — See [explicit floppy saves](A2GSPU_RAILS.md#saving-a-mounted-floppy),
 [tap destinations](A2GSPU_RAILS.md#tap-output-paths) and [block capture](A2GSPU_RAILS.md#block-capture).
 Normal CTRL quit still skips writeback. A legacy swap may save on eject.
