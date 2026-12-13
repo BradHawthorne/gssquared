@@ -132,10 +132,10 @@ including windowed co-pilot. Keep each driven run's outputs in its own directory
 ## Build and validate
 
 Use Git, CMake, Ninja and the platform's compiler/development prerequisites.
-Initialize the vendored SDL dependencies before configuring:
+Initialize SDL and libslirp before configuring the native build.
 
 ```bash
-git submodule update --init vendored/SDL vendored/SDL_image vendored/SDL_net
+git submodule update --init vendored/SDL vendored/SDL_image vendored/SDL_net vendored/libslirp
 git submodule update --init --recursive vendored/SDL_ttf
 cmake -S . -B build-local -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build-local --parallel
@@ -162,6 +162,11 @@ set `A2_GSSQUARED` to the absolute `build-local/GSSquared.exe` path on Windows
 and `GSSQUARED_ROOT` to this checkout before invoking it. `-Offline` runs five
 offline suites; the full stack runs 14 suites, including native CTests, both
 platforms, discovery parity, agent interfaces and pinned unarmed/armed boot witnesses.
+For the agent socket tests, use a short temporary directory. The longest
+fixture currently adds 70 bytes to the temporary path and the complete path
+must fit 107 bytes. Set `TEMP`, `TMP` and any `TMPDIR` override for the test
+process before starting the gates.
+
 Missing corpus inputs fail the relevant gates. Some ROM personalities also require
 local ignored ROM files; a fresh clone alone cannot reproduce every check. Supply
 the inputs described in [corpus/README.md](corpus/README.md) and the

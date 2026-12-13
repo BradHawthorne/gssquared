@@ -9,6 +9,28 @@ Read this first, then `Docs/AGENTIC_ROADMAP.md` (the task list) and `Docs/report
 Normal CTRL quit still skips writeback. A legacy swap may save on eject.
 The guard covers fixed-frame exit and explicit CTRL flush only.
 
+**Validation of `24b9cc2e` on 2026-12-13**
+
+The selected tree `86aa0feb696519ed41cc35187e19c643abfe2d1b` built in
+a separate Release directory with MSYS2 UCRT64 and Ninja. All nine pinned
+dependency revisions and eight local input digests matched the publication
+inventory. The test executable had SHA-256
+`3d4b29990034433261b4727827636ab81415bacd00079904edb398f417675dd6`.
+
+- 34 native tests and 27 Python client tests passed.
+- All 14 gates passed across two runs of the same executable. The first run
+  passed 13 and stopped the agentic suite at its socket path preflight.
+  The same suite passed with a shorter temporary directory. Keep its path
+  at 37 UTF-8 bytes or less on this host.
+- All 42 boot comparisons and 24 hardware results held. MB-Audit passed
+  with two cards. No baseline changed.
+- The separate erased-track test confirmed that a failed sidecar save can
+  be retried without losing a bit. Live conflicting tap settings left the
+  original log active on both the 65816 IIe and the IIgs.
+- The README now includes the libslirp checkout and the socket path limit.
+  The windowed co-pilot gate ran. Ordinary windowed use still needs a manual
+  check. The protected consumer build was left alone.
+
 **GitHub cadence (owner, 2026-10-16):** keep the fork current at coherent task-phase
 completion points. Completed, reviewed and validated work may be committed and
 fast-forward pushed to the existing `origin/a2gspu` without asking again at each
@@ -190,7 +212,7 @@ The owner's agentic emulator layer on top of upstream gssquared, an Apple II/IIg
 - **Build out of tree:** see `Docs/reports/gssquared-assessment-20261015/` for the exact recipe and the 71 s configure
   plus 133 s build.
 - **Every change must pass:**
-  - ctest (14 with the native-interface contract test; 15 if the separate engine model is later merged);
+  - ctest (34 native tests on the current branch, including the interface contract),
   - all 14 gates (the original 12 plus `agentic` and offline `bisect`), including unarmedhash, hwtruth and mbaudit;
   - the pinned baselines unchanged, e.g. `iigs-rom` 6,236,744 cycles with run hash `800AEA5075763504`. Re-blessing a
     baseline needs the owner's approval.
@@ -199,6 +221,10 @@ The owner's agentic emulator layer on top of upstream gssquared, an Apple II/IIg
 - **Sessions:** `tools\a2rail\session.ps1 -ConfigFile <.gs2>`. Engine-card example:
   `apps/pico2liteenginetest/fixtures/IIgs_Pico2LiteEngine.gs2`.
   That fixture exists on `local/slot-engine-model`, not on `a2gspu`.
+- **Floppy saves and capture tests** run through the agentic gate. Use
+  `python -I tools/a2rail/flushcheck.py --exe <path> --zero-track` for an
+  additional fully erased track. This exercises the one-revolution search
+  bound plus seven wraparound bits, sidecar fallback and write retry.
 - **Out-of-tree gate selection:** set `A2_GSSQUARED` to the tested executable and
   `GSSQUARED_ROOT` to this source checkout. `dualsmoke` now runs ctest beside the
   selected executable, avoiding accidental validation of another build.
