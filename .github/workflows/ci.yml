@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [a2gspu]
+  pull_request:
+    branches: [a2gspu]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux (Release build + native CTest)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      # SDL3 and its companions are built from vendored/, and SDL leaves out any
+      # feature whose development package is missing. These are the packages
+      # upstream's README.Linux.md lists for Ubuntu/Debian.
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential clang cmake ninja-build git pkg-config file \
+            libcurl4-openssl-dev \
+            libasound2-dev libpulse-dev libpipewire-0.3-dev \
+            libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev \
+            libxi-dev libxss-dev libxtst-dev libxkbcommon-dev \
+            libwayland-dev libdecor-0-dev \
+            libgl1-mesa-dev libgles2-mesa-dev libegl1-mesa-dev \
+            libdbus-1-dev libibus-1.0-dev libudev-dev
+
+      - name: Configure (Release)
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      # Every registered CTest is a ROM-free unit or fixture test: CPU
+      # conformance, coverage and cycle counts, the 6522 VIA, and the fork's
+      # interface, bus-log, snapshot and device checks. None boots a machine.
+      #
+      # buslog_unit_assert is a negative control that must die on an assertion.
+      # On Linux that death is SIGABRT, which CTest reports as a failed
+      # subprocess even though the expected assertion message is printed; on
+      # Windows the same abort passes. It still passes in the Windows CTest run and
+      # is left out here.
+      - name: Test
+        run: ctest --test-dir build --output-on-failure -E '^buslog_unit_assert$'

@@ -16,7 +16,7 @@
 struct FileCloseStatusMsg {
     enum Type : uint8_t { NONE = 0, CLOSED = 1 };
     Type type = NONE;
-    char text[192]{};
+    char text[272]{}; // "File closed " + filename[256] + NUL, so the message is never truncated
 };
 
 /**
@@ -60,7 +60,7 @@ class FileDevice : public SerialDevice {
         uint64_t last_write_ticks = 0;
         static constexpr uint64_t idle_close_ms = 10'000;
         char filename[256]{};
-        char display_msg_[256]{}; // main-thread only; pointed at by EventQueue OSD events
+        char display_msg_[272]{}; // main-thread only; pointed at by EventQueue OSD events; holds a whole FileCloseStatusMsg::text
         FileCloseStatusQueue status_q_;
         EventQueue *event_queue_ = nullptr;
         DeviceFrameDispatcher *frames_ = nullptr;

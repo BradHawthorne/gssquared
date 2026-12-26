@@ -202,7 +202,7 @@ int main(int argc, char **argv) {
     uint64_t end_time = SDL_GetTicksNS();
 
     uint64_t duration = end_time - start_time;
-    printf("   Test took %12llu ns\n", duration);
+    printf("   Test took %12llu ns\n", (unsigned long long)duration);
     printf("   Average 'cycle' time: %f ns\n", (double)duration / (double) clock->get_cycles());
     printf("   Effective MHz: %f\n", 1'000'000'000 / ((double)duration / (double) clock->get_cycles()) / 1000000);
 

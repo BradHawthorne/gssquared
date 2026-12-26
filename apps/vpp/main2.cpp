@@ -843,7 +843,7 @@ int main(int argc, char **argv) {
     
     printf("Render Time taken:%llu  %llu ns per frame\n", u64_t(cumulative), u64_t(cumulative / 900));
     for (int i = 0; i < (framecnt > 300 ? 300 : framecnt); i++) {
-        printf("%llu ", times[i]);
+        printf("%llu ", (unsigned long long)times[i]);
     }
     printf("\n");
     

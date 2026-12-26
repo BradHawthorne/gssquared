@@ -206,5 +206,5 @@ inline void a2gspu_cmdreg_format(char *buf, size_t n) {
              (unsigned long long)r->overflow, (unsigned long long)r->nops, (unsigned long long)r->hellos,
              (unsigned long long)r->other_ops,
              r->hello_seen ? std::to_string(r->hello_version).c_str() : "none",
-             r->last_valid ? (std::string("op$") + [&]{ char b[16]; snprintf(b, sizeof b, "%02X/len%u/seq%u", r->last_op, r->last_len, r->last_frame_seq); return std::string(b); }()).c_str() : "none");
+             r->last_valid ? (std::string("op$") + [&]{ char b[32]; snprintf(b, sizeof b, "%02X/len%u/seq%u", r->last_op, r->last_len, r->last_frame_seq); return std::string(b); }()).c_str() : "none");
 }

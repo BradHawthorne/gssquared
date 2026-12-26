@@ -378,8 +378,8 @@ int main(int argc, char *argv[]) {
                 frametotal += framestats[i];
                 rastertotal += rasterstats[i];
             }
-            std::printf("Average raster time: %llu ns\n", rastertotal / 300);
-            std::printf("Average frame time:  %llu ns\n", frametotal / 300);
+            std::printf("Average raster time: %llu ns\n", (unsigned long long)(rastertotal / 300));
+            std::printf("Average frame time:  %llu ns\n", (unsigned long long)(frametotal / 300));
             if (bench) {
                 return 0;
             }

@@ -101,7 +101,12 @@ private:
     void addFormattedOutput(const char *format, Args... args) {
         constexpr size_t buffer_size = 1024;
         char buffer[buffer_size];
-        snprintf(buffer, buffer_size, format, args...);
+        if constexpr (sizeof...(args) == 0) {
+            // A lone runtime string is passed as an argument, so a '%' inside it is text.
+            snprintf(buffer, buffer_size, "%s", format);
+        } else {
+            snprintf(buffer, buffer_size, format, args...);
+        }
         output_.push_back(std::string(buffer));
     }
 

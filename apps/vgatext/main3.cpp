@@ -146,7 +146,7 @@ int main(int argc, char *argv[]) {
             for (int i = 0; i < 300; i++) {
                 frametotal += framestats[i];
             }
-            printf("Average frame time: %llu ns\n", frametotal / 300);
+            printf("Average frame time: %llu ns\n", (unsigned long long)(frametotal / 300));
         }
         SDL_Delay(16);
 //        SDL_DelayNS(16'688'819 - (end - start));

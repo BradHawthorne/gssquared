@@ -810,7 +810,7 @@ inline void iigs_calltrace_step(cpu_state *cpu) {
     // $EE story as a live reason.
     auto pk = [&](uint32_t o){ return iigs_instr_peek(cpu, (pc & 0xFF0000) | ((pc + o) & 0xFFFF)); };
     char here[80]; iigs_sym_resolve(pc, here, sizeof(here));
-    char tgt[80]; tgt[0] = 0;
+    char tgt[96]; tgt[0] = 0; // "BB/AAAA " + a symbol of up to 79 chars
     const char *kind = "?";
     int ddisp = g_calltrace_depth;
     if (op == 0x20) {                       // JSR abs (same bank)
