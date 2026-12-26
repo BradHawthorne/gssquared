@@ -1,8 +1,8 @@
 # gssquared — `a2gspu` development fork
 
 An instrumented Apple II / IIgs emulator for **agentic closed-loop software development**,
-built on **[gssquared](https://github.com/jawaidbazyar2/gssquared)** by Jawaid Bazyar.
-This fork pairs with the Rosetta v3 toolchain: build software, execute it, inspect the
+built on **[gssquared](https://github.com/jawaidbazyar2/gssquared)** by Jawaid Bazyar. This `a2gspu` fork is maintained by Brad Hawthorne.
+This fork pairs with the [Rosetta v3](https://github.com/BradHawthorne/rosetta) toolchain ([v3.0.0](https://github.com/BradHawthorne/rosetta/releases/tag/v3.0.0)): build software, execute it, inspect the
 emulated architecture, challenge the result and use the evidence to improve the next build.
 The published development branch is **`a2gspu`** (the default).
 
@@ -54,7 +54,7 @@ universal data-flow or last-writer tracking. Full replay, complete device semant
 DWARF variables/unwind and physical-IIgs validation remain work in progress.
 The [roadmap](Docs/AGENTIC_ROADMAP.md) records completed subsets and remaining gaps.
 
-## Rosetta and the development loop
+## [Rosetta](https://github.com/BradHawthorne/rosetta) and the development loop
 
 ```text
 source/specification → Rosetta build → raw image or bootable disk
@@ -199,6 +199,7 @@ KEGS (GPL 2.0). The ThunderClock Plus card derives from the protocol and hardwar
 by Brent Rector, and MAME's `a2thunderclock` / `upd1990a` by R. Belmont; its firmware image is the
 Thunderware 2716 (MAME CRC `1b99c4e3`).
 
-The emulator core, models, and UI are **Jawaid Bazyar's** work. This fork inherits upstream's license;
-our additions are offered under the same terms. Thanks to the upstream project for a clean, hackable
+The emulator core, models, and UI are **Jawaid Bazyar's** work. This fork is licensed under the
+[GNU General Public License v3](LICENSE), the license upstream adopted; our additions are offered
+under the same terms. Thanks to the upstream project for a clean, hackable
 IIgs emulator to build on.

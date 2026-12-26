@@ -54,7 +54,7 @@ receipts remain preserved for their original checkpoints.
 
 The owner's low-space report prompted a separate, scoped cleanup: 31 inactive
 temporary directories (21,071,283,894 source bytes, 19.62 GiB) were preserved
-under `E:\agent-temp-archive`, with file hashes verified before removing C:
+under `<archive>/agent-temp-archive`, with file hashes verified before removing C:
 originals and forwarding notes left at the old locations. This includes nine
 emulator scratch/rollback directories and 22 older p2nux replay runs. Detailed
 private manifests stay in that archive; the local summary is

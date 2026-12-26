@@ -49,7 +49,7 @@ fixture reproduces the old direct/shutdown false success and late exit 0.
 Fresh Release: 14/14 gates, 14/14 native CTests, 26 Python tests,
 92 I/O contract checks (25 new), 42 unchanged boots and two MCP launches.
 Protected consumer unchanged; tested candidate:
-`D:\gsqs\byteclose-20261016\build\GSSquared.exe`.
+the `byteclose-20261016` scratch Release build (`build/GSSquared.exe`).
 Evidence: `reports/gssquared-byte-close-20261016/README.md`.
 
 **Per-rail/ACK continuation, 2026-10-16:** registered owned outputs now close
@@ -60,7 +60,7 @@ rename, preserves existing receipts and exits 2 with unknown-effects metadata
 on failure. Fresh Release: 14/14 gates, 14/14 native CTests, 26 Python
 tests, 18 ACK checks, 42 export checks, 67 I/O contract checks (24 new),
 42 unchanged boots and two MCP launches. Protected consumer unchanged.
-Tested candidate: `D:\gsqs\railclose-20261016\build\GSSquared.exe`.
+Tested candidate: the `railclose-20261016` scratch Release build (`build/GSSquared.exe`).
 Evidence: `reports/gssquared-rail-close-20261016/README.md`.
 
 **Output sink continuation, 2026-10-16:** central record errors propagate;
@@ -69,7 +69,7 @@ save outputs are checked. Fresh exported Release passes 14/14 gates, 14/14
 native CTests, 26 Python tests, 25 output cases, 43 I/O contract checks (24 new),
 42 unchanged boots and two MCP launches. Real-stdio fixtures retain two old
 false-success cases and their refusals. Consumer unchanged; tested candidate:
-`D:\gsqs\sinkio-20261016\build\GSSquared.exe`. The audit explicitly leaves
+the `sinkio-20261016` scratch Release build (`build/GSSquared.exe`). The audit explicitly leaves
 per-rail closers, miscellaneous exports and ACK publication for the next slice.
 Evidence: `reports/gssquared-sink-io-20261016/README.md`.
 
@@ -79,7 +79,7 @@ empty streams. Fresh exported Release: 14/14 gates, 14/14 native CTests,
 26 Python tests, 34 capture cases, 19 I/O contract checks, 42 unchanged boot
 checks and two MCP launches. Captures/guest diagnostics match the previous
 binary in 26 comparisons. The protected consumer remains unchanged; the
-tested candidate is `D:\gsqs\artifactio-20261016\build\GSSquared.exe`.
+tested candidate is the `artifactio-20261016` scratch Release build (`build/GSSquared.exe`).
 Scope and evidence: `reports/gssquared-artifact-io-20261016/README.md`.
 
 **MCP close-out continuation, 2026-10-16:** bounded managed QUIT/exit waits and
@@ -222,7 +222,7 @@ exports across the three CPU types, failure handling and ring preservation.
 Fresh exported Release: 14/14 gates, 14/14 native CTests, 26 Python tests,
 112 I/O contract checks (20 new), 42 unchanged boots and two MCP launches.
 Protected consumer unchanged; tested candidate:
-`D:\gsqs\traceio-20261017\build\GSSquared.exe`.
+the `traceio-20261017` scratch Release build (`build/GSSquared.exe`).
 Evidence: `reports/gssquared-trace-io-20261017/README.md`.
 
 **Legacy trace-input continuation, 2026-10-17:** binary loads validate record
@@ -234,7 +234,7 @@ binary input are reproduced without retaining uninitialized decoded memory.
 Fresh exported Release: 14/14 gates, 14/14 native CTests, 26 Python tests,
 141 I/O contract checks (29 new), 21 integrated CLI checks, 42 unchanged boots
 and two MCP launches. Protected consumer unchanged; tested candidate:
-`D:\gsqs\tracein-20261017\build\GSSquared.exe`.
+the `tracein-20261017` scratch Release build (`build/GSSquared.exe`).
 Evidence: `reports/gssquared-trace-input-20261017/README.md`.
 
 **Next independent I/O audit:** monitor save/load and symbol-file loading, then

@@ -8,9 +8,9 @@ approved its 2026-10-16 refresh; the current binary, complete validation and
 whole-build rollback are recorded in
 [the consumer refresh report](reports/gssquared-consumer-refresh-20261016/README.md).
 
-On this host, direct task-local build/test scratch to `D:/gsqs/tmp` with `TEMP`,
+On this host, direct task-local build/test scratch to a scratch directory on `D:` with `TEMP`,
 `TMP` and `TMPDIR` in the launched process environment. The low-space cleanup
-preserved inactive C: tests under `E:\agent-temp-archive`, with hash manifests
+preserved inactive C: tests in a separate archive folder outside this checkout, with hash manifests
 and forwarding notes. Application-wide environment settings remain unchanged.
 
 ## Editor configuration

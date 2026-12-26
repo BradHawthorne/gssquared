@@ -22,7 +22,7 @@
   "temp_cleanup": {
     "archived_source_bytes": 21071283894,
     "directories": 31,
-    "archive_root": "E:\\agent-temp-archive",
+    "archive_root": "<archive>/agent-temp-archive",
     "private_receipt": "D:/gsqs/cspace-summary-20261016.json"
   }
 }

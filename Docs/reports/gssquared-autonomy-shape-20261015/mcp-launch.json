@@ -1,5 +1,5 @@
 {
-  "command": "C:/Users/X99/AppData/Local/Programs/Python/Python313/python.exe",
+  "command": "C:/Users/<user>/AppData/Local/Programs/Python/Python313/python.exe",
   "args": [
     "-I",
     "D:/projects/gssquared-fork/tools/a2rail/mcpserver.py",

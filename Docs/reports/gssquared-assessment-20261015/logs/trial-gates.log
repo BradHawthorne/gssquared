@@ -148,8 +148,8 @@ SUITE START railcheck (IIe / platform 3)
 === platform 3: Apple IIe Enhanced =============================
 runtime ucrt: C:\msys64\ucrt64\bin
 toolpin GSSquared: D:\gsqs\trial\build\GSSquared.exe | git aabd8735 | mtime 2026-10-15 03:43:50
-CTRL rail: C:\Users\X99\AppData\Local\Temp\a2rail\railcheck-p3
-log:       C:\Users\X99\AppData\Local\Temp\a2rail\railcheck-p3\session.log
+CTRL rail: C:\Users\<user>\AppData\Local\Temp\a2rail\railcheck-p3
+log:       C:\Users\<user>\AppData\Local\Temp\a2rail\railcheck-p3\session.log
 waiting for the rail to come up...
 rail is up, CPU paused at:
   status=OK cpu PC=00:FA62 A=00 X=00 Y=00 SP=0029 P=04 E=0 HALT=0 STP=0 RDY=0 KBD=41 AKD=0 kbd_src=module
@@ -178,8 +178,8 @@ SUITE START railcheck (IIgs / platform 5)
 === platform 5: Apple IIgs =====================================
 runtime ucrt: C:\msys64\ucrt64\bin
 toolpin GSSquared: D:\gsqs\trial\build\GSSquared.exe | git aabd8735 | mtime 2026-10-15 03:43:50
-CTRL rail: C:\Users\X99\AppData\Local\Temp\a2rail\railcheck-p5
-log:       C:\Users\X99\AppData\Local\Temp\a2rail\railcheck-p5\session.log
+CTRL rail: C:\Users\<user>\AppData\Local\Temp\a2rail\railcheck-p5
+log:       C:\Users\<user>\AppData\Local\Temp\a2rail\railcheck-p5\session.log
 waiting for the rail to come up...
 rail is up, CPU paused at:
   status=OK cpu PC=00:FA62 A=00 X=00 Y=00 SP=0129 P=34 E=1 HALT=0 STP=0 RDY=0 KBD=00 AKD=0 kbd_src=adb-latch
@@ -207,8 +207,8 @@ SUITE START exec control (IIe)
 === EXEC CONTROL -- platform 3 =================================
 runtime ucrt: C:\msys64\ucrt64\bin
 toolpin GSSquared: D:\gsqs\trial\build\GSSquared.exe | git aabd8735 | mtime 2026-10-15 03:43:50
-CTRL rail: C:\Users\X99\AppData\Local\Temp\a2rail\exec-p3
-log:       C:\Users\X99\AppData\Local\Temp\a2rail\exec-p3\session.log
+CTRL rail: C:\Users\<user>\AppData\Local\Temp\a2rail\exec-p3
+log:       C:\Users\<user>\AppData\Local\Temp\a2rail\exec-p3\session.log
 waiting for the rail to come up...
 rail is up, CPU paused at:
   status=OK cpu PC=00:FA62 A=00 X=00 Y=00 SP=0029 P=04 E=0 HALT=0 STP=0 RDY=0 KBD=41 AKD=0 kbd_src=module
@@ -252,8 +252,8 @@ SUITE START exec control (IIgs)
 === EXEC CONTROL -- platform 5 =================================
 runtime ucrt: C:\msys64\ucrt64\bin
 toolpin GSSquared: D:\gsqs\trial\build\GSSquared.exe | git aabd8735 | mtime 2026-10-15 03:43:50
-CTRL rail: C:\Users\X99\AppData\Local\Temp\a2rail\exec-p5
-log:       C:\Users\X99\AppData\Local\Temp\a2rail\exec-p5\session.log
+CTRL rail: C:\Users\<user>\AppData\Local\Temp\a2rail\exec-p5
+log:       C:\Users\<user>\AppData\Local\Temp\a2rail\exec-p5\session.log
 waiting for the rail to come up...
 rail is up, CPU paused at:
   status=OK cpu PC=00:FA62 A=00 X=00 Y=00 SP=0129 P=34 E=1 HALT=0 STP=0 RDY=0 KBD=00 AKD=0 kbd_src=adb-latch
@@ -299,8 +299,8 @@ SUITE END exec control (IIgs)
 SUITE START ALTZP/LC (IIe)
 runtime ucrt: C:\msys64\ucrt64\bin
 toolpin GSSquared: D:\gsqs\trial\build\GSSquared.exe | git aabd8735 | mtime 2026-10-15 03:43:50
-CTRL rail: C:\Users\X99\AppData\Local\Temp\a2rail\altzp-p3
-log:       C:\Users\X99\AppData\Local\Temp\a2rail\altzp-p3\session.log
+CTRL rail: C:\Users\<user>\AppData\Local\Temp\a2rail\altzp-p3
+log:       C:\Users\<user>\AppData\Local\Temp\a2rail\altzp-p3\session.log
 waiting for the rail to come up...
 rail is up, CPU paused at:
   status=OK cpu PC=00:FA62 A=00 X=00 Y=00 SP=0029 P=04 E=0 HALT=0 STP=0 RDY=0 KBD=41 AKD=0 kbd_src=module
@@ -321,8 +321,8 @@ SUITE END ALTZP/LC (IIe)
 SUITE START ALTZP/LC (IIgs)
 runtime ucrt: C:\msys64\ucrt64\bin
 toolpin GSSquared: D:\gsqs\trial\build\GSSquared.exe | git aabd8735 | mtime 2026-10-15 03:43:50
-CTRL rail: C:\Users\X99\AppData\Local\Temp\a2rail\altzp-p5
-log:       C:\Users\X99\AppData\Local\Temp\a2rail\altzp-p5\session.log
+CTRL rail: C:\Users\<user>\AppData\Local\Temp\a2rail\altzp-p5
+log:       C:\Users\<user>\AppData\Local\Temp\a2rail\altzp-p5\session.log
 waiting for the rail to come up...
 rail is up, CPU paused at:
   status=OK cpu PC=00:FA62 A=00 X=00 Y=00 SP=0129 P=34 E=1 HALT=0 STP=0 RDY=0 KBD=00 AKD=0 kbd_src=adb-latch
@@ -372,14 +372,14 @@ runtime ucrt: C:\msys64\ucrt64\bin
   PASS c14 p3 Apple IIe Enhanced + Thunderclock       1394ms
   PASS c15 p5 Apple IIgs + A2GSPU + Mouse             1594ms
   PASS c16 p6 Apple IIgs (ROM 3), upstream platform   1606ms
-report: C:\Users\X99\AppData\Local\Temp\a2rail-personalities\personality-results.json
+report: C:\Users\<user>\AppData\Local\Temp\a2rail-personalities\personality-results.json
 ALL GREEN -- 17 of 17 built-in Apple II machine personalities
 
 === GATE protocol ==============================================
 runtime ucrt: C:\msys64\ucrt64\bin
 toolpin GSSquared: D:\gsqs\trial\build\GSSquared.exe | git aabd8735 | mtime 2026-10-15 03:43:50
-CTRL rail: C:\Users\X99\AppData\Local\Temp\a2rail-protocol-501124dac455466683d76985790ff7a0
-log:       C:\Users\X99\AppData\Local\Temp\a2rail-protocol-501124dac455466683d76985790ff7a0\session.log
+CTRL rail: C:\Users\<user>\AppData\Local\Temp\a2rail-protocol-501124dac455466683d76985790ff7a0
+log:       C:\Users\<user>\AppData\Local\Temp\a2rail-protocol-501124dac455466683d76985790ff7a0\session.log
 waiting for the rail to come up...
 rail is up, CPU paused at:
   status=OK cpu PC=00:FA62 A=00 X=00 Y=00 SP=0129 P=34 E=1 HALT=0 STP=0 RDY=0 KBD=00 AKD=0 kbd_src=adb-latch
@@ -395,8 +395,8 @@ ALL GREEN -- windowed agent observe+control and live observation arming; poke an
 runtime ucrt: C:\msys64\ucrt64\bin
 runtime ucrt: C:\msys64\ucrt64\bin
 toolpin GSSquared: D:\gsqs\trial\build\GSSquared.exe | git aabd8735 | mtime 2026-10-15 03:43:50
-CTRL rail: C:\Users\X99\AppData\Local\Temp\a2rail-assertparity
-log:       C:\Users\X99\AppData\Local\Temp\a2rail-assertparity\session.log
+CTRL rail: C:\Users\<user>\AppData\Local\Temp\a2rail-assertparity
+log:       C:\Users\<user>\AppData\Local\Temp\a2rail-assertparity\session.log
 waiting for the rail to come up...
 rail is up, CPU paused at:
   status=OK cpu PC=00:FA62 A=00 X=00 Y=00 SP=0129 P=34 E=1 HALT=0 STP=0 RDY=0 KBD=00 AKD=0 kbd_src=adb-latch
@@ -484,12 +484,12 @@ ALL GREEN -- 36 checks over 4 boot(s), unarmed (and armed where the row asks)
 === GATE hwtruth ===============================================
 runtime ucrt: C:\msys64\ucrt64\bin
 toolpin GSSquared: D:\gsqs\trial\build\GSSquared.exe | git aabd8735 | mtime 2026-10-15 03:43:50
-CTRL rail: C:\Users\X99\AppData\Local\Temp\a2rail-hwtruth-gate\rail
-log:       C:\Users\X99\AppData\Local\Temp\a2rail-hwtruth-gate\rail\session.log
+CTRL rail: C:\Users\<user>\AppData\Local\Temp\a2rail-hwtruth-gate\rail
+log:       C:\Users\<user>\AppData\Local\Temp\a2rail-hwtruth-gate\rail\session.log
 waiting for the rail to come up...
 rail is up, CPU paused at:
   status=OK cpu PC=00:FA62 A=00 X=00 Y=00 SP=0129 P=34 E=1 HALT=0 STP=0 RDY=0 KBD=00 AKD=0 kbd_src=adb-latch
-hwtruth: finished after about 180 frames; results page saved to C:\Users\X99\AppData\Local\Temp\a2rail-hwtruth-gate\page.bin
+hwtruth: finished after about 180 frames; results page saved to C:\Users\<user>\AppData\Local\Temp\a2rail-hwtruth-gate\page.bin
   PASS  $C02D bit 6 deselects the IWM: YES: bit 6 set takes $C0E0-$C0EF away from the IWM
   PASS  IWM data register reads all ones with the motor off: YES
   PASS  bank $E0 follows RAMWRT: YES
@@ -521,8 +521,8 @@ hwtruth gate: all 24 verdicts unchanged
 === MB-AUDIT (Mockingboard 6522 + AY, two cards) ===================
 runtime ucrt: C:\msys64\ucrt64\bin
 toolpin GSSquared: D:\gsqs\trial\build\GSSquared.exe | git aabd8735 | mtime 2026-10-15 03:43:50
-CTRL rail: C:\Users\X99\AppData\Local\Temp\a2rail-mbaudit-gate
-log:       C:\Users\X99\AppData\Local\Temp\a2rail-mbaudit-gate\session.log
+CTRL rail: C:\Users\<user>\AppData\Local\Temp\a2rail-mbaudit-gate
+log:       C:\Users\<user>\AppData\Local\Temp\a2rail-mbaudit-gate\session.log
 waiting for the rail to come up...
 rail is up, CPU paused at:
   status=OK cpu PC=00:FA62 A=00 X=00 Y=00 SP=0029 P=04 E=0 HALT=0 STP=0 RDY=0 KBD=41 AKD=0 kbd_src=module
@@ -541,5 +541,5 @@ rail is up, CPU paused at:
   PASS     unarmedhash      95.6s  
   PASS     hwtruth            10s  
   PASS     mbaudit          20.7s  
-report: C:\Users\X99\AppData\Local\Temp\a2rail-gates.ndjson
+report: C:\Users\<user>\AppData\Local\Temp\a2rail-gates.ndjson
 ALL GREEN -- 12 gates

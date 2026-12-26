@@ -365,10 +365,10 @@ Traceback (most recent call last):
   File "D:\projects\gssquared-fork\tools\a2rail\p0check.py", line 371, in main
     subprocess.run([sys.executable,'-I',str(Path(__file__).with_name(tool)), '--exe',str(args.exe.resolve())],check=True)
     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\X99\AppData\Local\Programs\Python\Python313\Lib\subprocess.py", line 578, in run
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python313\Lib\subprocess.py", line 578, in run
     raise CalledProcessError(retcode, process.args,
                              output=stdout, stderr=stderr)
-subprocess.CalledProcessError: Command '['C:\\Users\\X99\\AppData\\Local\\Programs\\Python\\Python313\\python.exe', '-I', 'D:\\projects\\gssquared-fork\\tools\\a2rail\\faultcheck.py', '--exe', 'D:\\gsqs\\coherency-20261015\\build\\GSSquared.exe']' returned non-zero exit status 1.
+subprocess.CalledProcessError: Command '['C:\\Users\\<user>\\AppData\\Local\\Programs\\Python\\Python313\\python.exe', '-I', 'D:\\projects\\gssquared-fork\\tools\\a2rail\\faultcheck.py', '--exe', 'D:\\gsqs\\coherency-20261015\\build\\GSSquared.exe']' returned non-zero exit status 1.
 
 === GATE dualsmoke =============================================
 

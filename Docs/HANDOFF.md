@@ -68,10 +68,10 @@ the same commit/sync cadence. Evidence is in
 `Docs/reports/gssquared-publication-20261016/README.md`.
 
 **Consumer refresh, 2026-10-16:** separately approved and complete. The current
-consumer is `D:\projects\gssquared-fork\build\GSSquared.exe`, a fresh Release
+consumer is `build/GSSquared.exe` in this checkout, a fresh Release
 build of `813914fe`. It passed all 14 gates, 14 native tests, 21 Python tests and
 two MCP launches; 42 pinned boot checks remain unchanged. The original whole
-build is preserved at `D:\gsqs\consumer-20261016\build-rollback`.
+build is preserved as the `consumer-20261016` rollback build outside this checkout.
 Exact hashes, tested descriptor and scratch-space maintenance:
 `Docs/reports/gssquared-consumer-refresh-20261016/README.md`.
 
@@ -84,7 +84,7 @@ false-success/extra-row cases without retaining decoded uninitialized memory.
 Fresh exported Release: 14/14 gates, 14/14 native CTests, 26 Python tests,
 141 I/O contract checks (29 new), 21 integrated CLI checks, 42 unchanged boots
 and two MCP launches. Protected consumer unchanged; tested candidate:
-`D:\gsqs\tracein-20261017\build\GSSquared.exe`.
+the `tracein-20261017` scratch Release build (`build/GSSquared.exe`).
 Evidence: `reports/gssquared-trace-input-20261017/README.md`.
 Next: monitor save/load and symbol-file I/O, then device-private serializers and
 asynchronous UI/media.
@@ -96,7 +96,7 @@ focused native cases pass; the same real-stdio fixture reproduces the old
 Fresh exported Release: 14/14 gates, 14/14 native CTests, 26 Python tests,
 112 I/O contract checks (20 new), 42 unchanged boots and two MCP launches.
 Protected consumer unchanged; tested candidate:
-`D:\gsqs\traceio-20261017\build\GSSquared.exe`.
+the `traceio-20261017` scratch Release build (`build/GSSquared.exe`).
 Evidence: `reports/gssquared-trace-io-20261017/README.md`.
 The subsequent input/decoder phase above completes the trace reading follow-up.
 
@@ -107,7 +107,7 @@ fixture reproduces the old direct/shutdown false success and late exit 0.
 Fresh Release: 14/14 gates, 14/14 native CTests, 26 Python tests,
 92 I/O contract checks (25 new), 42 unchanged boots and two MCP launches.
 Protected consumer unchanged; tested candidate:
-`D:\gsqs\byteclose-20261016\build\GSSquared.exe`.
+the `byteclose-20261016` scratch Release build (`build/GSSquared.exe`).
 Evidence: `reports/gssquared-byte-close-20261016/README.md`.
 
 **Per-rail/ACK continuation, 2026-10-16:** registered owned outputs now close
@@ -118,7 +118,7 @@ rename, preserves existing receipts and exits 2 with unknown-effects metadata
 on failure. Fresh Release: 14/14 gates, 14/14 native CTests, 26 Python
 tests, 18 ACK checks, 42 export checks, 67 I/O contract checks (24 new),
 42 unchanged boots and two MCP launches. Protected consumer unchanged.
-Tested candidate: `D:\gsqs\railclose-20261016\build\GSSquared.exe`.
+Tested candidate: the `railclose-20261016` scratch Release build (`build/GSSquared.exe`).
 Evidence: `reports/gssquared-rail-close-20261016/README.md`.
 
 **Output sink continuation, 2026-10-16:** central record errors propagate;
@@ -127,7 +127,7 @@ save outputs are checked. Fresh exported Release passes 14/14 gates, 14/14
 native CTests, 26 Python tests, 25 output cases, 43 I/O contract checks (24 new),
 42 unchanged boots and two MCP launches. Real-stdio fixtures retain two old
 false-success cases and their refusals. Consumer unchanged; tested candidate:
-`D:\gsqs\sinkio-20261016\build\GSSquared.exe`. The audit explicitly leaves
+the `sinkio-20261016` scratch Release build (`build/GSSquared.exe`). The audit explicitly leaves
 per-rail closers, miscellaneous exports and ACK publication for the next slice.
 Evidence: `reports/gssquared-sink-io-20261016/README.md`.
 
@@ -137,7 +137,7 @@ empty streams. Fresh exported Release: 14/14 gates, 14/14 native CTests,
 26 Python tests, 34 capture cases, 19 I/O contract checks, 42 unchanged boot
 checks and two MCP launches. Captures/guest diagnostics match the previous
 binary in 26 comparisons. The protected consumer remains unchanged; the
-tested candidate is `D:\gsqs\artifactio-20261016\build\GSSquared.exe`.
+tested candidate is the `artifactio-20261016` scratch Release build (`build/GSSquared.exe`).
 Scope and evidence: `reports/gssquared-artifact-io-20261016/README.md`.
 
 **MCP close-out continuation, 2026-10-16:** the host adapter now bounds closing
@@ -161,10 +161,10 @@ Updated by the coherency audit, the owner's explicit P0.1-P0.4 approval, and the
 subsequent task-queue iterations implementing P2.1 and P2.4 on 2026-10-15.
 The 2026-10-16 continuation adds exposed machine context and context-bound
 Rosetta efficiency experiments. The preserved initial publication build is
-`D:\gsqs\pub-20261016\build\GSSquared.exe`, compiled from `bd276467`;
+the `pub-20261016` scratch Release build (`build/GSSquared.exe`), compiled from `bd276467`;
 its identity and results are in the publication report's `validation.json`.
 The preserved fleet-validation build is
-`D:\gsqs\fleet-20261016\build\GSSquared.exe`, built from an exported
+the `fleet-20261016` scratch Release build (`build/GSSquared.exe`), built from an exported
 `1878ecc9` base plus reviewed, digest-bound source overlays. Its exact identity,
 validation and new repeatable read-only-media MCP launch descriptor are in
 `Docs/reports/gssquared-fleets-20261016/README.md`. This supersedes the older
@@ -203,11 +203,11 @@ The owner's agentic emulator layer on top of upstream gssquared, an Apple II/IIg
 - **"Drift"** means individually assessing upstream changes for integration on our terms (`Docs/UPSTREAM_SYNC.md` is
   the ledger).
 - **It's the behavioural oracle** for the owner's IIgs projects:
-  - Rosetta v3, the owner's 65816 toolchain at `D:\projects\toolchain\rosetta_v3`, whose differential tests drive this
+  - Rosetta v3, the owner's 65816 toolchain ([Rosetta](https://github.com/BradHawthorne/rosetta)), whose differential tests drive this
     emulator;
-  - GSnux, mainline Linux bare metal on the IIgs's 65816, at `D:\projects\gsnux`;
-  - a2nux, p2nux on the A2Fusion card, at `D:\projects\a2nux`;
-  - Fast816, an FPGA 65816 replacement, at `D:\projects\fpgaiigs` (its rails here are named `memvu`).
+  - GSnux, mainline Linux bare metal on the IIgs's 65816;
+  - a2nux, p2nux on the A2Fusion card;
+  - Fast816, an FPGA 65816 replacement (its rails here are named `memvu`).
 - **The remote is public** (GitHub fork), only because a fork can't be made private.
 
 ## 2. State (latest continuation 2026-10-16)
@@ -259,7 +259,7 @@ The owner's agentic emulator layer on top of upstream gssquared, an Apple II/IIg
   supported; wrong/missing identities refuse before command publication. Old
   receipts without the new identity fields require a fresh session. The original
   failure and current known-pass/negative evidence are retained in the harness
-  queue report. Use `D:\projects\gssquared-fork\build\GSSquared.exe` for the current
+  queue report. Use `build/GSSquared.exe` in this checkout for the current
   consumer; its refresh report retains the validation and rollback identity.
   The identity/scout queue changes are in the host harness;
   the later fleet checkpoint also adds native discovery/writeback-policy readback.
@@ -282,9 +282,9 @@ The owner's agentic emulator layer on top of upstream gssquared, an Apple II/IIg
    updated in the same change. Naming the private projects (GSnux, a2nux, Fast816) here is OK'd by the owner.
 4. **Test-first:** a known-pass and a known-fail case for every new feature or gate (the owner's evidence method).
 5. **Python:** use `python -I` with script files, never `python -` (stdin). With WSL, use `MSYS_NO_PATHCONV=1`.
-6. **Never open `E:\20251221_archive`**; it holds credential exports. `E:\` in general is a read-only archive.
-   The owner-authorized 2026-10-16 temporary-file retention uses the separate
-   `E:\agent-temp-archive` folder; existing archives remain read-only.
+6. **Archives are read-only.** Do not open credential exports. The owner-authorized 2026-10-16
+   temporary-file retention uses a separate archive folder outside this checkout; existing archives
+   remain read-only.
 
 ## 5. Completed continuation and next decisions
 

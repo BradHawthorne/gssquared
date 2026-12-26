@@ -36,7 +36,7 @@ defect. "Drift" means assessing upstream's changes one by one and taking them in
 | Size | 1,068 tracked files. The working tree is 899 MB including `build/` and the vendored SDL trees (about 450 MB) |
 | The built binary | `build/GSSquared.exe`, 2026-09-17 04:43:33. It's newer than HEAD's last source edit (04:43:29), so it matches HEAD's code. Rosetta's driver runs this binary |
 | Governing docs | `AGENTS.md` (rules 1-9, each with who enforces it), `Docs/SHARED_FOUNDATION.md`, `AGENTIC_ORACLE.md`, `CLOSED_LOOP_INTEGRATION.md`, `A2GSPU_RAILS.md`, `INSTRUMENTATION_SHAPE.md` (M1-M12), `UPSTREAM_SYNC.md`, `Docs/fidelity/` (nine ideal-shape studies) |
-| Catalog summary | `E:\20261009_archive\summaries\d-projects-gssquared-fork.md`: consistent with the repository, except that it predates upstream's 62 new commits |
+| Catalog summary | `<archive>/20261009_archive\summaries\d-projects-gssquared-fork.md`: consistent with the repository, except that it predates upstream's 62 new commits |
 
 ## 2. The owner's layer, and how cleanly it sits on upstream
 

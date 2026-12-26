@@ -93,7 +93,7 @@ scratch directory and finds the first witness different from the starting
 commit. For example, with UCRT64 tools on PATH:
 
 ```powershell
-python -I tools/a2rail/revisionbisect.py --before d933c77b --after 834028cd --scenario tools/a2rail/bisect.example.json --scratch D:/gsqs/my-bisect --expect none
+python -I tools/a2rail/revisionbisect.py --before d933c77b --after 834028cd --scenario tools/a2rail/bisect.example.json --scratch <scratch-directory> --expect none
 ```
 
 Copy/edit the example scenario for another machine, build recipe or guest input.

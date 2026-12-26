@@ -111,7 +111,7 @@ Build recipe inside MSYS2 bash (use a fresh output directory):
 
 ```bash
 source ~/.profile
-export PATH=/c/msys64/ucrt64/bin:/d/dev/ninja:/c/Users/X99/AppData/Local/Programs/Python/Python313:$PATH
+export PATH=/c/msys64/ucrt64/bin:/d/dev/ninja:/c/Users/<user>/AppData/Local/Programs/Python/Python313:$PATH
 cmake -S . -B /d/gsqs/coherency-20261015/build -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_C_COMPILER=C:/msys64/ucrt64/bin/gcc.exe \

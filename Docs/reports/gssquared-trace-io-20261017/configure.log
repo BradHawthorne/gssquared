@@ -508,7 +508,7 @@
 -- Configuring SDL3_ttf 3.3.0
 -- SDL3_ttf: Using vendored harfbuzz library
 WARNHarfBuzz has a Meson port and tries to migrate all the other build systems to it, please consider using it as we might remove our cmake port soon.
--- Found Python3: C:/Users/X99/AppData/Local/Programs/Python/Python314/python.exe (found version "3.14.8") found components: Interpreter
+-- Found Python3: C:/Users/<user>/AppData/Local/Programs/Python/Python314/python.exe (found version "3.14.8") found components: Interpreter
 -- Looking for atexit
 -- Looking for atexit - found
 -- Looking for mprotect

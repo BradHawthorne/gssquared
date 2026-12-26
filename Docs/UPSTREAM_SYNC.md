@@ -23,6 +23,7 @@ ledger below and change the affected dispositions in the table.
 | 2026-09-16 | stage 1: `c4b1fa69..29dadbbb` (upstream first-parent 1-133, to 2026-08-05; every commit in that range) | **ported by hand** as one fork commit with a single parent (no upstream parent, see "How syncs land"). Conflicts resolved per component (section 7); fork hooks carried; boot baseline re-blessed with attribution | this row's commit |
 | 2026-09-16 | stage 2: `29dadbbb..d380e055` (upstream first-parent 134-194, to 2026-09-14; every commit in that range, so the fork now covers all of upstream to `d380e055`) | **ported by hand** as one single-parent fork commit; conflicts resolved per component (section 8); boot baseline re-blessed with attribution | this row's commit |
 | 2026-10-15 | `d380e055..643e6c21` (62 commits to upstream 2026-09-30, 56 not merges), triaged; stage A taken | **9 taken** (section 23) as single-parent `cherry-pick -x` commits, upstream authorship kept; 1 already present (`ae574e1b`); 13 take with adaptation, 19 defer, 14 skip (outside the fork's purpose). The open range for the next sync is still `d380e055..643e6c21` less the nine | `7481a130`, `07f8efea`, `8def93c6`, `fa62f107`, `6cbc3395`, `9dcb330e`, `cd2e4508`, `a0936b0e`, `854e40b7` |
+| 2026-12-25 | upstream `LICENSE` added by `650dd53b` (2026-12-22, "Add GNU General Public License v3") | **ported**: root `LICENSE` copied byte for byte from upstream `650dd53b` (GPL-3.0, git blob `f288702d`). No other upstream change taken; the open range is unchanged | this row's commit |
 
 ### How syncs land
 
